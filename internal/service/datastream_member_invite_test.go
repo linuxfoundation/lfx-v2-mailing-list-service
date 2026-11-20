@@ -4,6 +4,7 @@
 package service
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -125,7 +126,7 @@ func (kv *stubKV) ListKeysFiltered(_ context.Context, _ ...string) (jetstream.Ke
 func (kv *stubKV) History(_ context.Context, _ string, _ ...jetstream.WatchOpt) ([]jetstream.KeyValueEntry, error) {
 	return nil, errors.New("not implemented")
 }
-func (kv *stubKV) Bucket() string                                            { return "test" }
+func (kv *stubKV) Bucket() string { return "test" }
 func (kv *stubKV) PurgeDeletes(_ context.Context, _ ...jetstream.KVPurgeOpt) error {
 	return errors.New("not implemented")
 }
@@ -300,7 +301,7 @@ func TestMaybeSendInvite_KVFallbackToTitle(t *testing.T) {
 	assert.Equal(t, "Dev Title List", sender.lastReq.Resource.Name)
 }
 
-func TestMaybeSendInvite_SendFails_PurgesSlotForRetry(t *testing.T) {
+func TestMaybeSendInvite_SendFails_RetainsSlotForReconciliation(t *testing.T) {
 	sender := &stubInviteSender{err: errors.New("invite service unavailable")}
 	m := mock.NewFakeMappingStore()
 	kv := newStubKV()
@@ -316,9 +317,33 @@ func TestMaybeSendInvite_SendFails_PurgesSlotForRetry(t *testing.T) {
 	})
 
 	assert.True(t, sender.called, "SendInvite should have been attempted")
-	// Dedup slot must be purged so JetStream redelivery can retry.
-	_, present := m.GetMappingValue(context.Background(), memberInviteSentKey("mem-fail"))
-	assert.False(t, present, "dedup slot should be purged after send failure to allow retry")
+	value, present := m.GetMappingValue(context.Background(), memberInviteSentKey("mem-fail"))
+	assert.True(t, present, "ambiguous dispatch must never authorize another send")
+	assert.Equal(t, "pending", value)
+}
+
+func TestMaybeSendInvite_UnresolvedResult_RetainsSlotAndLogsMember(t *testing.T) {
+	sender := &stubInviteSender{result: nil}
+	m := mock.NewFakeMappingStore()
+	kv := newStubKV()
+	kv.setJSON(kvPrefixSubgroupV1+"sg-11", map[string]any{"group_name": "Test List"})
+
+	h := newTestHandler(sender, &stubUserReader{err: port.ErrUserNotFound}, m, kv)
+	require.NotNil(t, h)
+
+	var logs bytes.Buffer
+	h.MaybeSendInvite(context.Background(), slog.New(slog.NewTextHandler(&logs, nil)), &model.GrpsIOMember{
+		UID:            "mem-nil",
+		Email:          "nil@example.com",
+		MailingListUID: "sg-11",
+	})
+
+	assert.True(t, sender.called)
+	value, present := m.GetMappingValue(context.Background(), memberInviteSentKey("mem-nil"))
+	assert.True(t, present)
+	assert.Equal(t, "pending", value)
+	assert.Contains(t, logs.String(), "LFID invite result unresolved")
+	assert.Contains(t, logs.String(), "member_uid=mem-nil")
 }
 
 func TestMaybeSendInvite_UserReaderTransientError_ProceedsWithInvite(t *testing.T) {
