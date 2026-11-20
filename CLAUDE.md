@@ -62,7 +62,7 @@ The codebase follows hexagonal/clean architecture principles:
 
 **Infrastructure Layer** (`internal/infrastructure/`):
 - `auth/` - JWT authentication using Heimdall tokens
-- `nats/` - NATS messaging client, JetStream KV access (`v1-mappings`, `v1-objects`, `groupsio-subgroup-service-index`), and mapping store abstractions
+- `nats/` - NATS messaging client, JetStream KV access (`v1-objects`, `groupsio-subgroup-service-index`; `v1-mappings` only as legacy state), and mapping store abstractions
 - `mock/` - Mock implementations for testing (auth, grpsio service)
 
 **Application Layer**:
@@ -87,7 +87,8 @@ The codebase follows hexagonal/clean architecture principles:
 - Context-based principal propagation using `constants.PrincipalContextID`
 
 ### NATS Integration
-- **JetStream KV**: Reads `v1-objects` (v1 DynamoDB CDC from lfx-v1-sync-helper) and `v1-mappings` (idempotency / entity mapping state); maintains the service-to-mailing-list lookup in `groupsio-subgroup-service-index`
+- **JetStream KV**: Reads `v1-objects` (v1 DynamoDB CDC from lfx-v1-sync-helper); `v1-mappings` is legacy state, read only by the offline `scripts/migrate_event_state`; maintains the service-to-mailing-list lookup in `groupsio-subgroup-service-index`
+- **Processing-state storage:** Eventing now uses service-owned Postgres tables and requires `MAILING_LIST_STATE_DATABASE_URL` plus a verified offline cutover. Only the native `groupsio-subgroup-service-index` stays in KV; canonical project/committee reads use the helper RPC. See `docs/event-state-postgres.md`; older `v1-mappings` descriptions below refer to legacy encodings, not runtime bucket access.
 - **Message Publishing**: Publishes indexing and access control events
 - **Data Stream**: Subscribes to v1 DynamoDB KV events for data migration/sync
 - **Connection Management**: Reconnection handling and readiness checks
