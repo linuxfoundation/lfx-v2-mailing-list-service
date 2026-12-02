@@ -90,7 +90,6 @@ func (s *mailingListAPI) Readyz(ctx context.Context) ([]byte, error) {
 	return []byte("OK"), nil
 }
 
-// mapDomainError converts domain errors into the appropriate GOA HTTP error types.
 // etagValue returns the ETag to send in a response header, or nil when ITX returned none.
 func etagValue(etag string) *string {
 	if etag == "" {
@@ -99,6 +98,7 @@ func etagValue(etag string) *string {
 	return &etag
 }
 
+// mapDomainError converts domain errors into the appropriate GOA HTTP error types.
 func mapDomainError(err error) error {
 	if err == nil {
 		return nil

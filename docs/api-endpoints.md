@@ -86,7 +86,8 @@ The matching `PUT` endpoints accept an optional `If-Match` request header carryi
 
 - Matching revision: the update is applied.
 - Stale revision: `412 Precondition Failed`; read the resource again and retry.
-- Not a non-negative number, plain (`7`) or quoted (`"7"`) (the wildcard `*`, weak `W/"7"`, signed or other values): `400`. An empty value means no precondition.
+- A non-negative number, plain (`7`) or quoted (`"7"`): accepted.
+- The wildcard `*`, a weak value such as `W/"7"`, a signed number, any other value, an empty value, or a header sent more than once: `400`.
 - Header omitted: the update is applied without a check. `If-Match` is optional for now so existing clients keep working; it will become required once clients send it.
 
 ITX reserves the revision before Groups.io is changed (and before a committee event is published), so of two updates based on the same revision only one proceeds and the other returns `412` without changing anything. A revision moves by more than one per update, so always read the resource again for its new `ETag`. If a step after the reservation fails, the revision has still gone up and the next update with the old `ETag` returns `412`; read the resource again and retry.
@@ -176,8 +177,9 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 **Get a mailing list:**
 ```bash
-curl -H "Authorization: Bearer $TOKEN" \
+curl -i -H "Authorization: Bearer $TOKEN" \
   "$BASE/groupsio/mailing-lists/<subgroup-id>"
+# ETag: 7
 ```
 
 **Get mailing list count for a project:**
@@ -435,8 +437,9 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 **Get a member:**
 ```bash
-curl -H "Authorization: Bearer $TOKEN" \
+curl -i -H "Authorization: Bearer $TOKEN" \
   "$BASE/groupsio/mailing-lists/<subgroup-id>/members/<member-id>"
+# ETag: 7
 ```
 
 **Add a member:**
