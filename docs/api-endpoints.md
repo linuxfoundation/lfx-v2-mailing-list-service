@@ -89,7 +89,7 @@ The matching `PUT` endpoints accept an optional `If-Match` request header carryi
 - Not a non-negative number, plain (`7`) or quoted (`"7"`) (the wildcard `*`, weak `W/"7"`, signed or other values): `400`. An empty value means no precondition.
 - Header omitted: the update is applied without a check. `If-Match` is optional for now so existing clients keep working; it will become required once clients send it.
 
-The check is made before Groups.io is changed. If another update lands in the short window after that check, the write to the ITX record can still be rejected with `412`, but the Groups.io change has already been made; read the resource again to see the result.
+ITX reserves the revision before Groups.io is changed (and before a committee event is published), so of two updates based on the same revision only one proceeds and the other returns `412` without changing anything. A revision moves by more than one per update, so always read the resource again for its new `ETag`. If a step after the reservation fails, the revision has still gone up and the next update with the old `ETag` returns `412`; read the resource again and retry.
 
 A revision changes when a client-visible field changes. Subscriber-count changes and routine Groups.io syncs that rewrite values already stored do not change it, so they do not invalidate an `ETag` a client holds.
 
