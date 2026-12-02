@@ -489,7 +489,14 @@ func DecodeGetGroupsioServiceResponse(decoder func(*http.Response) goahttp.Decod
 			if err != nil {
 				return nil, goahttp.ErrValidationError("mailing-list", "get-groupsio-service", err)
 			}
-			res := NewGetGroupsioServiceGroupsioServiceOK(&body)
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			res := NewGetGroupsioServiceResultOK(&body, etag)
 			return res, nil
 		case http.StatusInternalServerError:
 			var (
@@ -582,6 +589,10 @@ func EncodeUpdateGroupsioServiceRequest(encoder func(*http.Request) goahttp.Enco
 				req.Header.Set("Authorization", head)
 			}
 		}
+		if p.IfMatch != nil {
+			head := *p.IfMatch
+			req.Header.Set("If-Match", head)
+		}
 		body := NewUpdateGroupsioServiceRequestBody(p)
 		if err := encoder(req).Encode(&body); err != nil {
 			return goahttp.ErrEncodingError("mailing-list", "update-groupsio-service", err)
@@ -597,6 +608,7 @@ func EncodeUpdateGroupsioServiceRequest(encoder func(*http.Request) goahttp.Enco
 //   - "BadRequest" (type *mailinglist.BadRequestError): http.StatusBadRequest
 //   - "InternalServerError" (type *mailinglist.InternalServerError): http.StatusInternalServerError
 //   - "NotFound" (type *mailinglist.NotFoundError): http.StatusNotFound
+//   - "PreconditionFailed" (type *mailinglist.PreconditionFailedError): http.StatusPreconditionFailed
 //   - "ServiceUnavailable" (type *mailinglist.ServiceUnavailableError): http.StatusServiceUnavailable
 //   - error: internal error
 func DecodeUpdateGroupsioServiceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
@@ -671,6 +683,20 @@ func DecodeUpdateGroupsioServiceResponse(decoder func(*http.Response) goahttp.De
 				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-service", err)
 			}
 			return nil, NewUpdateGroupsioServiceNotFound(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateGroupsioServicePreconditionFailedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "update-groupsio-service", err)
+			}
+			err = ValidateUpdateGroupsioServicePreconditionFailedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-service", err)
+			}
+			return nil, NewUpdateGroupsioServicePreconditionFailed(&body)
 		case http.StatusServiceUnavailable:
 			var (
 				body UpdateGroupsioServiceServiceUnavailableResponseBody
@@ -1431,7 +1457,14 @@ func DecodeGetGroupsioMailingListResponse(decoder func(*http.Response) goahttp.D
 			if err != nil {
 				return nil, goahttp.ErrValidationError("mailing-list", "get-groupsio-mailing-list", err)
 			}
-			res := NewGetGroupsioMailingListGroupsioSubgroupOK(&body)
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			res := NewGetGroupsioMailingListResultOK(&body, etag)
 			return res, nil
 		case http.StatusInternalServerError:
 			var (
@@ -1524,6 +1557,10 @@ func EncodeUpdateGroupsioMailingListRequest(encoder func(*http.Request) goahttp.
 				req.Header.Set("Authorization", head)
 			}
 		}
+		if p.IfMatch != nil {
+			head := *p.IfMatch
+			req.Header.Set("If-Match", head)
+		}
 		body := NewUpdateGroupsioMailingListRequestBody(p)
 		if err := encoder(req).Encode(&body); err != nil {
 			return goahttp.ErrEncodingError("mailing-list", "update-groupsio-mailing-list", err)
@@ -1540,6 +1577,7 @@ func EncodeUpdateGroupsioMailingListRequest(encoder func(*http.Request) goahttp.
 //   - "BadRequest" (type *mailinglist.BadRequestError): http.StatusBadRequest
 //   - "InternalServerError" (type *mailinglist.InternalServerError): http.StatusInternalServerError
 //   - "NotFound" (type *mailinglist.NotFoundError): http.StatusNotFound
+//   - "PreconditionFailed" (type *mailinglist.PreconditionFailedError): http.StatusPreconditionFailed
 //   - "ServiceUnavailable" (type *mailinglist.ServiceUnavailableError): http.StatusServiceUnavailable
 //   - "Unauthorized" (type *mailinglist.UnauthorizedError): http.StatusForbidden
 //   - error: internal error
@@ -1615,6 +1653,20 @@ func DecodeUpdateGroupsioMailingListResponse(decoder func(*http.Response) goahtt
 				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-mailing-list", err)
 			}
 			return nil, NewUpdateGroupsioMailingListNotFound(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateGroupsioMailingListPreconditionFailedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "update-groupsio-mailing-list", err)
+			}
+			err = ValidateUpdateGroupsioMailingListPreconditionFailedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-mailing-list", err)
+			}
+			return nil, NewUpdateGroupsioMailingListPreconditionFailed(&body)
 		case http.StatusServiceUnavailable:
 			var (
 				body UpdateGroupsioMailingListServiceUnavailableResponseBody
@@ -3529,7 +3581,14 @@ func DecodeGetGroupsioMemberResponse(decoder func(*http.Response) goahttp.Decode
 			if err != nil {
 				return nil, goahttp.ErrValidationError("mailing-list", "get-groupsio-member", err)
 			}
-			res := NewGetGroupsioMemberGroupsioMemberOK(&body)
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			res := NewGetGroupsioMemberResultOK(&body, etag)
 			return res, nil
 		case http.StatusInternalServerError:
 			var (
@@ -3624,6 +3683,10 @@ func EncodeUpdateGroupsioMemberRequest(encoder func(*http.Request) goahttp.Encod
 				req.Header.Set("Authorization", head)
 			}
 		}
+		if p.IfMatch != nil {
+			head := *p.IfMatch
+			req.Header.Set("If-Match", head)
+		}
 		body := NewUpdateGroupsioMemberRequestBody(p)
 		if err := encoder(req).Encode(&body); err != nil {
 			return goahttp.ErrEncodingError("mailing-list", "update-groupsio-member", err)
@@ -3639,6 +3702,7 @@ func EncodeUpdateGroupsioMemberRequest(encoder func(*http.Request) goahttp.Encod
 //   - "BadRequest" (type *mailinglist.BadRequestError): http.StatusBadRequest
 //   - "InternalServerError" (type *mailinglist.InternalServerError): http.StatusInternalServerError
 //   - "NotFound" (type *mailinglist.NotFoundError): http.StatusNotFound
+//   - "PreconditionFailed" (type *mailinglist.PreconditionFailedError): http.StatusPreconditionFailed
 //   - "ServiceUnavailable" (type *mailinglist.ServiceUnavailableError): http.StatusServiceUnavailable
 //   - error: internal error
 func DecodeUpdateGroupsioMemberResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
@@ -3713,6 +3777,20 @@ func DecodeUpdateGroupsioMemberResponse(decoder func(*http.Response) goahttp.Dec
 				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-member", err)
 			}
 			return nil, NewUpdateGroupsioMemberNotFound(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateGroupsioMemberPreconditionFailedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "update-groupsio-member", err)
+			}
+			err = ValidateUpdateGroupsioMemberPreconditionFailedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-member", err)
+			}
+			return nil, NewUpdateGroupsioMemberPreconditionFailed(&body)
 		case http.StatusServiceUnavailable:
 			var (
 				body UpdateGroupsioMemberServiceUnavailableResponseBody

@@ -80,6 +80,32 @@ func NewConflict(message string, err ...error) Conflict {
 	}
 }
 
+// PreconditionFailed represents a failed If-Match precondition: the resource changed since the
+// revision the caller read.
+type PreconditionFailed struct {
+	base
+}
+
+// Error returns the error message for PreconditionFailed.
+func (p PreconditionFailed) Error() string {
+	return p.error()
+}
+
+// Unwrap returns the wrapped error, if any.
+func (p PreconditionFailed) Unwrap() error {
+	return p.err
+}
+
+// NewPreconditionFailed creates a new PreconditionFailed error with the provided message.
+func NewPreconditionFailed(message string, err ...error) PreconditionFailed {
+	return PreconditionFailed{
+		base: base{
+			message: message,
+			err:     errors.Join(err...),
+		},
+	}
+}
+
 // Unauthorized represents an unauthorized error in the application.
 type Unauthorized struct {
 	base

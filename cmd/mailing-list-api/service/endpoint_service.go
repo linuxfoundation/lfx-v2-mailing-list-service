@@ -41,16 +41,17 @@ func (s *mailingListAPI) CreateGroupsioService(ctx context.Context, p *mailingli
 	return convertService(resp), nil
 }
 
-func (s *mailingListAPI) GetGroupsioService(ctx context.Context, p *mailinglist.GetGroupsioServicePayload) (*mailinglist.GroupsioService, error) {
+func (s *mailingListAPI) GetGroupsioService(ctx context.Context, p *mailinglist.GetGroupsioServicePayload) (*mailinglist.GetGroupsioServiceResult, error) {
 	svc, err := s.serviceReader.GetService(ctx, p.ServiceID)
 	if err != nil {
 		return nil, mapDomainError(err)
 	}
-	return convertService(svc), nil
+	return &mailinglist.GetGroupsioServiceResult{Service: convertService(svc), Etag: etagValue(svc.ETag)}, nil
 }
 
 func (s *mailingListAPI) UpdateGroupsioService(ctx context.Context, p *mailinglist.UpdateGroupsioServicePayload) (*mailinglist.GroupsioService, error) {
 	svc := &model.GroupsIOService{
+		IfMatch:    converter.StringVal(p.IfMatch),
 		ProjectUID: converter.StringVal(p.ProjectUID),
 		Type:       converter.StringVal(p.Type),
 		GroupID:    p.GroupID,

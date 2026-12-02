@@ -95,7 +95,7 @@ func BuildGetGroupsioServicePayload(mailingListGetGroupsioServiceServiceID strin
 
 // BuildUpdateGroupsioServicePayload builds the payload for the mailing-list
 // update-groupsio-service endpoint from CLI flags.
-func BuildUpdateGroupsioServicePayload(mailingListUpdateGroupsioServiceBody string, mailingListUpdateGroupsioServiceServiceID string, mailingListUpdateGroupsioServiceBearerToken string) (*mailinglist.UpdateGroupsioServicePayload, error) {
+func BuildUpdateGroupsioServicePayload(mailingListUpdateGroupsioServiceBody string, mailingListUpdateGroupsioServiceServiceID string, mailingListUpdateGroupsioServiceBearerToken string, mailingListUpdateGroupsioServiceIfMatch string) (*mailinglist.UpdateGroupsioServicePayload, error) {
 	var err error
 	var body UpdateGroupsioServiceRequestBody
 	{
@@ -125,6 +125,12 @@ func BuildUpdateGroupsioServicePayload(mailingListUpdateGroupsioServiceBody stri
 			bearerToken = &mailingListUpdateGroupsioServiceBearerToken
 		}
 	}
+	var ifMatch *string
+	{
+		if mailingListUpdateGroupsioServiceIfMatch != "" {
+			ifMatch = &mailingListUpdateGroupsioServiceIfMatch
+		}
+	}
 	v := &mailinglist.UpdateGroupsioServicePayload{
 		ProjectUID: body.ProjectUID,
 		Type:       body.Type,
@@ -135,6 +141,7 @@ func BuildUpdateGroupsioServicePayload(mailingListUpdateGroupsioServiceBody stri
 	}
 	v.ServiceID = serviceID
 	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -304,7 +311,7 @@ func BuildGetGroupsioMailingListPayload(mailingListGetGroupsioMailingListSubgrou
 
 // BuildUpdateGroupsioMailingListPayload builds the payload for the
 // mailing-list update-groupsio-mailing-list endpoint from CLI flags.
-func BuildUpdateGroupsioMailingListPayload(mailingListUpdateGroupsioMailingListBody string, mailingListUpdateGroupsioMailingListSubgroupID string, mailingListUpdateGroupsioMailingListBearerToken string) (*mailinglist.UpdateGroupsioMailingListPayload, error) {
+func BuildUpdateGroupsioMailingListPayload(mailingListUpdateGroupsioMailingListBody string, mailingListUpdateGroupsioMailingListSubgroupID string, mailingListUpdateGroupsioMailingListBearerToken string, mailingListUpdateGroupsioMailingListIfMatch string) (*mailinglist.UpdateGroupsioMailingListPayload, error) {
 	var err error
 	var body UpdateGroupsioMailingListRequestBody
 	{
@@ -337,6 +344,12 @@ func BuildUpdateGroupsioMailingListPayload(mailingListUpdateGroupsioMailingListB
 			bearerToken = &mailingListUpdateGroupsioMailingListBearerToken
 		}
 	}
+	var ifMatch *string
+	{
+		if mailingListUpdateGroupsioMailingListIfMatch != "" {
+			ifMatch = &mailingListUpdateGroupsioMailingListIfMatch
+		}
+	}
 	v := &mailinglist.UpdateGroupsioMailingListPayload{
 		ProjectUID:     body.ProjectUID,
 		CommitteeUID:   body.CommitteeUID,
@@ -362,6 +375,7 @@ func BuildUpdateGroupsioMailingListPayload(mailingListUpdateGroupsioMailingListB
 	}
 	v.SubgroupID = subgroupID
 	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -837,7 +851,7 @@ func BuildGetGroupsioMemberPayload(mailingListGetGroupsioMemberSubgroupID string
 
 // BuildUpdateGroupsioMemberPayload builds the payload for the mailing-list
 // update-groupsio-member endpoint from CLI flags.
-func BuildUpdateGroupsioMemberPayload(mailingListUpdateGroupsioMemberBody string, mailingListUpdateGroupsioMemberSubgroupID string, mailingListUpdateGroupsioMemberMemberID string, mailingListUpdateGroupsioMemberBearerToken string) (*mailinglist.UpdateGroupsioMemberPayload, error) {
+func BuildUpdateGroupsioMemberPayload(mailingListUpdateGroupsioMemberBody string, mailingListUpdateGroupsioMemberSubgroupID string, mailingListUpdateGroupsioMemberMemberID string, mailingListUpdateGroupsioMemberBearerToken string, mailingListUpdateGroupsioMemberIfMatch string) (*mailinglist.UpdateGroupsioMemberPayload, error) {
 	var err error
 	var body UpdateGroupsioMemberRequestBody
 	{
@@ -881,6 +895,12 @@ func BuildUpdateGroupsioMemberPayload(mailingListUpdateGroupsioMemberBody string
 			bearerToken = &mailingListUpdateGroupsioMemberBearerToken
 		}
 	}
+	var ifMatch *string
+	{
+		if mailingListUpdateGroupsioMemberIfMatch != "" {
+			ifMatch = &mailingListUpdateGroupsioMemberIfMatch
+		}
+	}
 	v := &mailinglist.UpdateGroupsioMemberPayload{
 		Email:        body.Email,
 		Name:         body.Name,
@@ -893,6 +913,7 @@ func BuildUpdateGroupsioMemberPayload(mailingListUpdateGroupsioMemberBody string
 	v.SubgroupID = subgroupID
 	v.MemberID = memberID
 	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
 
 	return v, nil
 }

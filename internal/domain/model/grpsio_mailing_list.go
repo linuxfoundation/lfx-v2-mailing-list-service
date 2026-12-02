@@ -26,6 +26,13 @@ const (
 
 // GroupsIOMailingList represents a GroupsIO mailing list entity with committee support
 type GroupsIOMailingList struct {
+	// ETag is the ETag response header of a GET from ITX: the resource's revision. It is transport
+	// metadata, not part of the resource.
+	ETag string `json:"-"`
+	// IfMatch is sent to ITX as the If-Match request header on an update: the update only applies if
+	// the resource is still at this revision. It is transport metadata, not part of the resource.
+	IfMatch string `json:"-"`
+
 	UID             string `json:"uid"`
 	GroupID         *int64 `json:"group_id"` // Groups.io group ID
 	GroupName       string `json:"group_name"`

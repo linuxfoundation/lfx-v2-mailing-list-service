@@ -99,16 +99,17 @@ func (s *mailingListAPI) AddGroupsioMember(ctx context.Context, p *mailinglist.A
 	return convertMember(resp), nil
 }
 
-func (s *mailingListAPI) GetGroupsioMember(ctx context.Context, p *mailinglist.GetGroupsioMemberPayload) (*mailinglist.GroupsioMember, error) {
+func (s *mailingListAPI) GetGroupsioMember(ctx context.Context, p *mailinglist.GetGroupsioMemberPayload) (*mailinglist.GetGroupsioMemberResult, error) {
 	m, err := s.memberReader.GetMember(ctx, p.SubgroupID, p.MemberID)
 	if err != nil {
 		return nil, mapDomainError(err)
 	}
-	return convertMember(m), nil
+	return &mailinglist.GetGroupsioMemberResult{Member: convertMember(m), Etag: etagValue(m.ETag)}, nil
 }
 
 func (s *mailingListAPI) UpdateGroupsioMember(ctx context.Context, p *mailinglist.UpdateGroupsioMemberPayload) (*mailinglist.GroupsioMember, error) {
 	member := &model.GrpsIOMember{
+		IfMatch:        converter.StringVal(p.IfMatch),
 		Email:          converter.StringVal(p.Email),
 		GroupsFullName: converter.StringVal(p.Name),
 		DeliveryMode:   converter.StringVal(p.DeliveryMode),

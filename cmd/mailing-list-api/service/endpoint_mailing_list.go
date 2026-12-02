@@ -49,16 +49,17 @@ func (s *mailingListAPI) CreateGroupsioMailingList(ctx context.Context, p *maili
 	return convertMailingList(resp), nil
 }
 
-func (s *mailingListAPI) GetGroupsioMailingList(ctx context.Context, p *mailinglist.GetGroupsioMailingListPayload) (*mailinglist.GroupsioSubgroup, error) {
+func (s *mailingListAPI) GetGroupsioMailingList(ctx context.Context, p *mailinglist.GetGroupsioMailingListPayload) (*mailinglist.GetGroupsioMailingListResult, error) {
 	ml, err := s.mailingListReader.GetMailingList(ctx, p.SubgroupID)
 	if err != nil {
 		return nil, mapDomainError(err)
 	}
-	return convertMailingList(ml), nil
+	return &mailinglist.GetGroupsioMailingListResult{Subgroup: convertMailingList(ml), Etag: etagValue(ml.ETag)}, nil
 }
 
 func (s *mailingListAPI) UpdateGroupsioMailingList(ctx context.Context, p *mailinglist.UpdateGroupsioMailingListPayload) (*mailinglist.GroupsioSubgroup, error) {
 	ml := &model.GroupsIOMailingList{
+		IfMatch:        converter.StringVal(p.IfMatch),
 		ProjectUID:     converter.StringVal(p.ProjectUID),
 		ServiceUID:     converter.StringVal(p.ServiceID),
 		GroupName:      converter.StringVal(p.Name),

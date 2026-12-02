@@ -161,7 +161,7 @@ paths:
             tags:
                 - mailing-list
             summary: get-groupsio-mailing-list mailing-list
-            description: Get a GroupsIO subgroup by ID
+            description: Get a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update
             operationId: mailing-list#get-groupsio-mailing-list
             parameters:
                 - name: subgroup_id
@@ -173,7 +173,11 @@ paths:
                 "200":
                     description: OK response.
                     schema:
-                        $ref: '#/definitions/GroupsioSubgroup'
+                        $ref: '#/definitions/MailingListGetGroupsioMailingListResponseBody'
+                    headers:
+                        ETag:
+                            description: 'ETag header value: the resource''s revision'
+                            type: string
                 "404":
                     description: Not Found response.
                     schema:
@@ -200,13 +204,18 @@ paths:
             tags:
                 - mailing-list
             summary: update-groupsio-mailing-list mailing-list
-            description: Update a GroupsIO subgroup
+            description: Update a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read
             operationId: mailing-list#update-groupsio-mailing-list
             parameters:
                 - name: subgroup_id
                   in: path
                   description: Subgroup ID
                   required: true
+                  type: string
+                - name: If-Match
+                  in: header
+                  description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                  required: false
                   type: string
                 - name: Update-Groupsio-Mailing-ListRequestBody
                   in: body
@@ -234,6 +243,12 @@ paths:
                     description: Not Found response.
                     schema:
                         $ref: '#/definitions/NotFoundError'
+                        required:
+                            - message
+                "412":
+                    description: Precondition Failed response.
+                    schema:
+                        $ref: '#/definitions/PreconditionFailedError'
                         required:
                             - message
                 "500":
@@ -581,7 +596,7 @@ paths:
             tags:
                 - mailing-list
             summary: get-groupsio-member mailing-list
-            description: Get a member of a GroupsIO subgroup by ID
+            description: Get a member of a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update
             operationId: mailing-list#get-groupsio-member
             parameters:
                 - name: subgroup_id
@@ -598,7 +613,11 @@ paths:
                 "200":
                     description: OK response.
                     schema:
-                        $ref: '#/definitions/GroupsioMember'
+                        $ref: '#/definitions/MailingListGetGroupsioMemberResponseBody'
+                    headers:
+                        ETag:
+                            description: 'ETag header value: the resource''s revision'
+                            type: string
                 "404":
                     description: Not Found response.
                     schema:
@@ -625,7 +644,7 @@ paths:
             tags:
                 - mailing-list
             summary: update-groupsio-member mailing-list
-            description: Update a member of a GroupsIO subgroup
+            description: Update a member of a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read
             operationId: mailing-list#update-groupsio-member
             parameters:
                 - name: subgroup_id
@@ -637,6 +656,11 @@ paths:
                   in: path
                   description: Member ID
                   required: true
+                  type: string
+                - name: If-Match
+                  in: header
+                  description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                  required: false
                   type: string
                 - name: Update-Groupsio-MemberRequestBody
                   in: body
@@ -658,6 +682,12 @@ paths:
                     description: Not Found response.
                     schema:
                         $ref: '#/definitions/NotFoundError'
+                        required:
+                            - message
+                "412":
+                    description: Precondition Failed response.
+                    schema:
+                        $ref: '#/definitions/PreconditionFailedError'
                         required:
                             - message
                 "500":
@@ -1303,7 +1333,7 @@ paths:
             tags:
                 - mailing-list
             summary: get-groupsio-service mailing-list
-            description: Get a GroupsIO service by ID
+            description: Get a GroupsIO service by ID. The ETag response header carries the resource's revision for use as If-Match on update
             operationId: mailing-list#get-groupsio-service
             parameters:
                 - name: service_id
@@ -1315,7 +1345,11 @@ paths:
                 "200":
                     description: OK response.
                     schema:
-                        $ref: '#/definitions/GroupsioService'
+                        $ref: '#/definitions/MailingListGetGroupsioServiceResponseBody'
+                    headers:
+                        ETag:
+                            description: 'ETag header value: the resource''s revision'
+                            type: string
                 "404":
                     description: Not Found response.
                     schema:
@@ -1342,13 +1376,18 @@ paths:
             tags:
                 - mailing-list
             summary: update-groupsio-service mailing-list
-            description: Update a GroupsIO service
+            description: Update a GroupsIO service. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read
             operationId: mailing-list#update-groupsio-service
             parameters:
                 - name: service_id
                   in: path
                   description: Service ID
                   required: true
+                  type: string
+                - name: If-Match
+                  in: header
+                  description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                  required: false
                   type: string
                 - name: Update-Groupsio-ServiceRequestBody
                   in: body
@@ -1370,6 +1409,12 @@ paths:
                     description: Not Found response.
                     schema:
                         $ref: '#/definitions/NotFoundError'
+                        required:
+                            - message
+                "412":
+                    description: Precondition Failed response.
+                    schema:
+                        $ref: '#/definitions/PreconditionFailedError'
                         required:
                             - message
                 "500":
@@ -3217,6 +3262,15 @@ definitions:
             project_uid: 7cad5a8d-19d0-41a4-81a6-043453daf9ee
             status: Nemo debitis qui.
             type: v2_primary
+    MailingListGetGroupsioMailingListResponseBody:
+        title: MailingListGetGroupsioMailingListResponseBody
+        $ref: '#/definitions/GroupsioSubgroup'
+    MailingListGetGroupsioMemberResponseBody:
+        title: MailingListGetGroupsioMemberResponseBody
+        $ref: '#/definitions/GroupsioMember'
+    MailingListGetGroupsioServiceResponseBody:
+        title: MailingListGetGroupsioServiceResponseBody
+        $ref: '#/definitions/GroupsioService'
     MailingListInviteGroupsioMembersRequestBody:
         title: MailingListInviteGroupsioMembersRequestBody
         type: object
@@ -3490,6 +3544,19 @@ definitions:
         description: Service not found
         example:
             message: The resource was not found.
+        required:
+            - message
+    PreconditionFailedError:
+        title: PreconditionFailedError
+        type: object
+        properties:
+            message:
+                type: string
+                description: Error message
+                example: The resource has been modified since it was read; fetch it again and retry.
+        description: 'If-Match is stale: the resource changed since it was read'
+        example:
+            message: The resource has been modified since it was read; fetch it again and retry.
         required:
             - message
     ServiceUnavailableError:

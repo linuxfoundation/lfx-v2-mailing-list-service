@@ -12,6 +12,13 @@ import (
 
 // GrpsIOMember represents a GroupsIO mailing list member
 type GrpsIOMember struct {
+	// ETag is the ETag response header of a GET from ITX: the resource's revision. It is transport
+	// metadata, not part of the resource.
+	ETag string `json:"-"`
+	// IfMatch is sent to ITX as the If-Match request header on an update: the update only applies if
+	// the resource is still at this revision. It is transport metadata, not part of the resource.
+	IfMatch string `json:"-"`
+
 	// Internal IDs (UUIDs)
 	UID            string `json:"uid"`              // Primary key
 	MailingListUID string `json:"mailing_list_uid"` // FK to mailing list

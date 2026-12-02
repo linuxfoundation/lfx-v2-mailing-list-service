@@ -24,9 +24,11 @@ type Service interface {
 	ListGroupsioServices(context.Context, *ListGroupsioServicesPayload) (res *GroupsioServiceList, err error)
 	// Create a GroupsIO service
 	CreateGroupsioService(context.Context, *CreateGroupsioServicePayload) (res *GroupsioService, err error)
-	// Get a GroupsIO service by ID
-	GetGroupsioService(context.Context, *GetGroupsioServicePayload) (res *GroupsioService, err error)
-	// Update a GroupsIO service
+	// Get a GroupsIO service by ID. The ETag response header carries the
+	// resource's revision for use as If-Match on update
+	GetGroupsioService(context.Context, *GetGroupsioServicePayload) (res *GetGroupsioServiceResult, err error)
+	// Update a GroupsIO service. An optional If-Match header (the ETag from a GET)
+	// makes the update fail with 412 if the resource changed since it was read
 	UpdateGroupsioService(context.Context, *UpdateGroupsioServicePayload) (res *GroupsioService, err error)
 	// Delete a GroupsIO service
 	DeleteGroupsioService(context.Context, *DeleteGroupsioServicePayload) (err error)
@@ -39,9 +41,11 @@ type Service interface {
 	ListGroupsioMailingLists(context.Context, *ListGroupsioMailingListsPayload) (res *GroupsioSubgroupList, err error)
 	// Create a GroupsIO subgroup
 	CreateGroupsioMailingList(context.Context, *CreateGroupsioMailingListPayload) (res *GroupsioSubgroup, err error)
-	// Get a GroupsIO subgroup by ID
-	GetGroupsioMailingList(context.Context, *GetGroupsioMailingListPayload) (res *GroupsioSubgroup, err error)
-	// Update a GroupsIO subgroup
+	// Get a GroupsIO subgroup by ID. The ETag response header carries the
+	// resource's revision for use as If-Match on update
+	GetGroupsioMailingList(context.Context, *GetGroupsioMailingListPayload) (res *GetGroupsioMailingListResult, err error)
+	// Update a GroupsIO subgroup. An optional If-Match header (the ETag from a
+	// GET) makes the update fail with 412 if the resource changed since it was read
 	UpdateGroupsioMailingList(context.Context, *UpdateGroupsioMailingListPayload) (res *GroupsioSubgroup, err error)
 	// Delete a GroupsIO subgroup
 	DeleteGroupsioMailingList(context.Context, *DeleteGroupsioMailingListPayload) (err error)
@@ -74,9 +78,12 @@ type Service interface {
 	ListGroupsioMembers(context.Context, *ListGroupsioMembersPayload) (res *GroupsioMemberList, err error)
 	// Add a member to a GroupsIO subgroup
 	AddGroupsioMember(context.Context, *AddGroupsioMemberPayload) (res *GroupsioMember, err error)
-	// Get a member of a GroupsIO subgroup by ID
-	GetGroupsioMember(context.Context, *GetGroupsioMemberPayload) (res *GroupsioMember, err error)
-	// Update a member of a GroupsIO subgroup
+	// Get a member of a GroupsIO subgroup by ID. The ETag response header carries
+	// the resource's revision for use as If-Match on update
+	GetGroupsioMember(context.Context, *GetGroupsioMemberPayload) (res *GetGroupsioMemberResult, err error)
+	// Update a member of a GroupsIO subgroup. An optional If-Match header (the
+	// ETag from a GET) makes the update fail with 412 if the resource changed
+	// since it was read
 	UpdateGroupsioMember(context.Context, *UpdateGroupsioMemberPayload) (res *GroupsioMember, err error)
 	// Delete a member from a GroupsIO subgroup
 	DeleteGroupsioMember(context.Context, *DeleteGroupsioMemberPayload) (err error)
@@ -308,6 +315,14 @@ type GetGroupsioMailingListPayload struct {
 	SubgroupID string
 }
 
+// GetGroupsioMailingListResult is the result type of the mailing-list service
+// get-groupsio-mailing-list method.
+type GetGroupsioMailingListResult struct {
+	Subgroup *GroupsioSubgroup
+	// ETag header value: the resource's revision
+	Etag *string
+}
+
 // GetGroupsioMailingListSyncApplyStatusPayload is the payload type of the
 // mailing-list service get-groupsio-mailing-list-sync-apply-status method.
 type GetGroupsioMailingListSyncApplyStatusPayload struct {
@@ -358,6 +373,14 @@ type GetGroupsioMemberPayload struct {
 	MemberID string
 }
 
+// GetGroupsioMemberResult is the result type of the mailing-list service
+// get-groupsio-member method.
+type GetGroupsioMemberResult struct {
+	Member *GroupsioMember
+	// ETag header value: the resource's revision
+	Etag *string
+}
+
 // GetGroupsioServicePayload is the payload type of the mailing-list service
 // get-groupsio-service method.
 type GetGroupsioServicePayload struct {
@@ -372,6 +395,14 @@ type GetGroupsioServicePayload struct {
 type GetGroupsioServiceProjectsPayload struct {
 	// JWT token issued by Heimdall
 	BearerToken *string
+}
+
+// GetGroupsioServiceResult is the result type of the mailing-list service
+// get-groupsio-service method.
+type GetGroupsioServiceResult struct {
+	Service *GroupsioService
+	// ETag header value: the resource's revision
+	Etag *string
 }
 
 // GroupsioArtifact is the result type of the mailing-list service
@@ -822,6 +853,9 @@ type UpdateGroupsioMailingListPayload struct {
 	BearerToken *string
 	// Subgroup ID
 	SubgroupID string
+	// ETag from a previous GET. When sent, the update is rejected with 412 if the
+	// resource changed since
+	IfMatch *string
 	// LFX v2 project UID
 	ProjectUID *string
 	// LFX v2 committee UID
@@ -861,6 +895,9 @@ type UpdateGroupsioMemberPayload struct {
 	SubgroupID string
 	// Member ID
 	MemberID string
+	// ETag from a previous GET. When sent, the update is rejected with 412 if the
+	// resource changed since
+	IfMatch *string
 	// Member email address
 	Email *string
 	// Member display name
@@ -884,6 +921,9 @@ type UpdateGroupsioServicePayload struct {
 	BearerToken *string
 	// Service ID
 	ServiceID string
+	// ETag from a previous GET. When sent, the update is rejected with 412 if the
+	// resource changed since
+	IfMatch *string
 	// LFX v2 project UID
 	ProjectUID *string
 	// Service type
@@ -914,6 +954,11 @@ type InternalServerError struct {
 }
 
 type NotFoundError struct {
+	// Error message
+	Message string
+}
+
+type PreconditionFailedError struct {
 	// Error message
 	Message string
 }
@@ -994,6 +1039,23 @@ func (e *NotFoundError) ErrorName() string {
 // GoaErrorName returns the error name.
 func (e *NotFoundError) GoaErrorName() string {
 	return "NotFound"
+}
+
+// Error returns an error description.
+func (e *PreconditionFailedError) Error() string {
+	return ""
+}
+
+// ErrorName returns the error name.
+//
+// Deprecated: Use GoaErrorName - https://github.com/goadesign/goa/issues/3105
+func (e *PreconditionFailedError) ErrorName() string {
+	return e.GoaErrorName()
+}
+
+// GoaErrorName returns the error name.
+func (e *PreconditionFailedError) GoaErrorName() string {
+	return "PreconditionFailed"
 }
 
 // Error returns an error description.

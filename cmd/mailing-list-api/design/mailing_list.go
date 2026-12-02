@@ -104,7 +104,7 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("get-groupsio-service", func() {
-		dsl.Description("Get a GroupsIO service by ID")
+		dsl.Description("Get a GroupsIO service by ID. The ETag response header carries the resource's revision for use as If-Match on update")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
@@ -112,7 +112,11 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.Required("service_id")
 			dsl.Token("bearer_token", dsl.String)
 		})
-		dsl.Result(GroupsioServiceType)
+		dsl.Result(func() {
+			dsl.Attribute("service", GroupsioServiceType)
+			EtagAttribute()
+			dsl.Required("service")
+		})
 		dsl.Error("NotFound", NotFoundError, "Service not found")
 		dsl.Error("InternalServerError", InternalServerError, "Internal server error")
 		dsl.Error("ServiceUnavailable", ServiceUnavailableError, "Service unavailable")
@@ -120,7 +124,10 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.GET("/groupsio/services/{service_id}")
 			dsl.Param("service_id")
 			dsl.Header("bearer_token:Authorization")
-			dsl.Response(dsl.StatusOK)
+			dsl.Response(dsl.StatusOK, func() {
+				dsl.Body("service")
+				dsl.Header("etag:ETag")
+			})
 			dsl.Response("NotFound", dsl.StatusNotFound)
 			dsl.Response("InternalServerError", dsl.StatusInternalServerError)
 			dsl.Response("ServiceUnavailable", dsl.StatusServiceUnavailable)
@@ -128,27 +135,31 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("update-groupsio-service", func() {
-		dsl.Description("Update a GroupsIO service")
+		dsl.Description("Update a GroupsIO service. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
 			dsl.Attribute("service_id", dsl.String, "Service ID")
 			dsl.Extend(GroupsioServiceRequestType)
 			dsl.Required("service_id")
+			IfMatchAttribute()
 			dsl.Token("bearer_token", dsl.String)
 		})
 		dsl.Result(GroupsioServiceType)
 		dsl.Error("BadRequest", BadRequestError, "Bad request")
 		dsl.Error("NotFound", NotFoundError, "Service not found")
+		dsl.Error("PreconditionFailed", PreconditionFailedError, "If-Match is stale: the resource changed since it was read")
 		dsl.Error("InternalServerError", InternalServerError, "Internal server error")
 		dsl.Error("ServiceUnavailable", ServiceUnavailableError, "Service unavailable")
 		dsl.HTTP(func() {
 			dsl.PUT("/groupsio/services/{service_id}")
 			dsl.Param("service_id")
 			dsl.Header("bearer_token:Authorization")
+			dsl.Header("if_match:If-Match")
 			dsl.Response(dsl.StatusOK)
 			dsl.Response("BadRequest", dsl.StatusBadRequest)
 			dsl.Response("NotFound", dsl.StatusNotFound)
+			dsl.Response("PreconditionFailed", dsl.StatusPreconditionFailed)
 			dsl.Response("InternalServerError", dsl.StatusInternalServerError)
 			dsl.Response("ServiceUnavailable", dsl.StatusServiceUnavailable)
 		})
@@ -282,7 +293,7 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("get-groupsio-mailing-list", func() {
-		dsl.Description("Get a GroupsIO subgroup by ID")
+		dsl.Description("Get a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
@@ -290,7 +301,11 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.Required("subgroup_id")
 			dsl.Token("bearer_token", dsl.String)
 		})
-		dsl.Result(GroupsioSubgroupType)
+		dsl.Result(func() {
+			dsl.Attribute("subgroup", GroupsioSubgroupType)
+			EtagAttribute()
+			dsl.Required("subgroup")
+		})
 		dsl.Error("NotFound", NotFoundError, "Subgroup not found")
 		dsl.Error("InternalServerError", InternalServerError, "Internal server error")
 		dsl.Error("ServiceUnavailable", ServiceUnavailableError, "Service unavailable")
@@ -298,7 +313,10 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.GET("/groupsio/mailing-lists/{subgroup_id}")
 			dsl.Param("subgroup_id")
 			dsl.Header("bearer_token:Authorization")
-			dsl.Response(dsl.StatusOK)
+			dsl.Response(dsl.StatusOK, func() {
+				dsl.Body("subgroup")
+				dsl.Header("etag:ETag")
+			})
 			dsl.Response("NotFound", dsl.StatusNotFound)
 			dsl.Response("InternalServerError", dsl.StatusInternalServerError)
 			dsl.Response("ServiceUnavailable", dsl.StatusServiceUnavailable)
@@ -306,18 +324,20 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("update-groupsio-mailing-list", func() {
-		dsl.Description("Update a GroupsIO subgroup")
+		dsl.Description("Update a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
 			dsl.Attribute("subgroup_id", dsl.String, "Subgroup ID")
 			dsl.Extend(GroupsioSubgroupRequestType)
 			dsl.Required("subgroup_id")
+			IfMatchAttribute()
 			dsl.Token("bearer_token", dsl.String)
 		})
 		dsl.Result(GroupsioSubgroupType)
 		dsl.Error("BadRequest", BadRequestError, "Bad request")
 		dsl.Error("NotFound", NotFoundError, "Subgroup not found")
+		dsl.Error("PreconditionFailed", PreconditionFailedError, "If-Match is stale: the resource changed since it was read")
 		dsl.Error("Unauthorized", UnauthorizedError, "Caller lacks writer access to the linked committee")
 		dsl.Error("InternalServerError", InternalServerError, "Internal server error")
 		dsl.Error("ServiceUnavailable", ServiceUnavailableError, "Service unavailable")
@@ -325,9 +345,11 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.PUT("/groupsio/mailing-lists/{subgroup_id}")
 			dsl.Param("subgroup_id")
 			dsl.Header("bearer_token:Authorization")
+			dsl.Header("if_match:If-Match")
 			dsl.Response(dsl.StatusOK)
 			dsl.Response("BadRequest", dsl.StatusBadRequest)
 			dsl.Response("NotFound", dsl.StatusNotFound)
+			dsl.Response("PreconditionFailed", dsl.StatusPreconditionFailed)
 			dsl.Response("Unauthorized", dsl.StatusForbidden)
 			dsl.Response("InternalServerError", dsl.StatusInternalServerError)
 			dsl.Response("ServiceUnavailable", dsl.StatusServiceUnavailable)
@@ -659,7 +681,7 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("get-groupsio-member", func() {
-		dsl.Description("Get a member of a GroupsIO subgroup by ID")
+		dsl.Description("Get a member of a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
@@ -668,7 +690,11 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.Required("subgroup_id", "member_id")
 			dsl.Token("bearer_token", dsl.String)
 		})
-		dsl.Result(GroupsioMemberType)
+		dsl.Result(func() {
+			dsl.Attribute("member", GroupsioMemberType)
+			EtagAttribute()
+			dsl.Required("member")
+		})
 		dsl.Error("NotFound", NotFoundError, "Member not found")
 		dsl.Error("InternalServerError", InternalServerError, "Internal server error")
 		dsl.Error("ServiceUnavailable", ServiceUnavailableError, "Service unavailable")
@@ -677,7 +703,10 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.Param("subgroup_id")
 			dsl.Param("member_id")
 			dsl.Header("bearer_token:Authorization")
-			dsl.Response(dsl.StatusOK)
+			dsl.Response(dsl.StatusOK, func() {
+				dsl.Body("member")
+				dsl.Header("etag:ETag")
+			})
 			dsl.Response("NotFound", dsl.StatusNotFound)
 			dsl.Response("InternalServerError", dsl.StatusInternalServerError)
 			dsl.Response("ServiceUnavailable", dsl.StatusServiceUnavailable)
@@ -685,7 +714,7 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("update-groupsio-member", func() {
-		dsl.Description("Update a member of a GroupsIO subgroup")
+		dsl.Description("Update a member of a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
@@ -693,11 +722,13 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.Attribute("member_id", dsl.String, "Member ID")
 			dsl.Extend(GroupsioMemberRequestType)
 			dsl.Required("subgroup_id", "member_id")
+			IfMatchAttribute()
 			dsl.Token("bearer_token", dsl.String)
 		})
 		dsl.Result(GroupsioMemberType)
 		dsl.Error("BadRequest", BadRequestError, "Bad request")
 		dsl.Error("NotFound", NotFoundError, "Member not found")
+		dsl.Error("PreconditionFailed", PreconditionFailedError, "If-Match is stale: the resource changed since it was read")
 		dsl.Error("InternalServerError", InternalServerError, "Internal server error")
 		dsl.Error("ServiceUnavailable", ServiceUnavailableError, "Service unavailable")
 		dsl.HTTP(func() {
@@ -705,9 +736,11 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.Param("subgroup_id")
 			dsl.Param("member_id")
 			dsl.Header("bearer_token:Authorization")
+			dsl.Header("if_match:If-Match")
 			dsl.Response(dsl.StatusOK)
 			dsl.Response("BadRequest", dsl.StatusBadRequest)
 			dsl.Response("NotFound", dsl.StatusNotFound)
+			dsl.Response("PreconditionFailed", dsl.StatusPreconditionFailed)
 			dsl.Response("InternalServerError", dsl.StatusInternalServerError)
 			dsl.Response("ServiceUnavailable", dsl.StatusServiceUnavailable)
 		})

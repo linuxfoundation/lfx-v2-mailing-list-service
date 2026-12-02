@@ -308,9 +308,12 @@ func EncodeCreateGroupsioServiceError(encoder func(context.Context, http.Respons
 // by the mailing-list get-groupsio-service endpoint.
 func EncodeGetGroupsioServiceResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
 	return func(ctx context.Context, w http.ResponseWriter, v any) error {
-		res, _ := v.(*mailinglist.GroupsioService)
+		res, _ := v.(*mailinglist.GetGroupsioServiceResult)
 		enc := encoder(ctx, w)
 		body := NewGetGroupsioServiceResponseBody(res)
+		if res.Etag != nil {
+			w.Header().Set("Etag", *res.Etag)
+		}
 		w.WriteHeader(http.StatusOK)
 		return enc.Encode(body)
 	}
@@ -440,6 +443,7 @@ func DecodeUpdateGroupsioServiceRequest(mux goahttp.Muxer, decoder func(*http.Re
 		var (
 			serviceID   string
 			bearerToken *string
+			ifMatch     *string
 
 			params = mux.Vars(r)
 		)
@@ -448,7 +452,11 @@ func DecodeUpdateGroupsioServiceRequest(mux goahttp.Muxer, decoder func(*http.Re
 		if bearerTokenRaw != "" {
 			bearerToken = &bearerTokenRaw
 		}
-		payload = NewUpdateGroupsioServicePayload(&body, serviceID, bearerToken)
+		ifMatchRaw := r.Header.Get("If-Match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
+		payload = NewUpdateGroupsioServicePayload(&body, serviceID, bearerToken, ifMatch)
 		if payload.BearerToken != nil {
 			if strings.Contains(*payload.BearerToken, " ") {
 				// Remove authorization scheme prefix (e.g. "Bearer")
@@ -509,6 +517,19 @@ func EncodeUpdateGroupsioServiceError(encoder func(context.Context, http.Respons
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusNotFound)
+			return enc.Encode(body)
+		case "PreconditionFailed":
+			var res *mailinglist.PreconditionFailedError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateGroupsioServicePreconditionFailedResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "ServiceUnavailable":
 			var res *mailinglist.ServiceUnavailableError
@@ -1071,9 +1092,12 @@ func EncodeCreateGroupsioMailingListError(encoder func(context.Context, http.Res
 // returned by the mailing-list get-groupsio-mailing-list endpoint.
 func EncodeGetGroupsioMailingListResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
 	return func(ctx context.Context, w http.ResponseWriter, v any) error {
-		res, _ := v.(*mailinglist.GroupsioSubgroup)
+		res, _ := v.(*mailinglist.GetGroupsioMailingListResult)
 		enc := encoder(ctx, w)
 		body := NewGetGroupsioMailingListResponseBody(res)
+		if res.Etag != nil {
+			w.Header().Set("Etag", *res.Etag)
+		}
 		w.WriteHeader(http.StatusOK)
 		return enc.Encode(body)
 	}
@@ -1203,6 +1227,7 @@ func DecodeUpdateGroupsioMailingListRequest(mux goahttp.Muxer, decoder func(*htt
 		var (
 			subgroupID  string
 			bearerToken *string
+			ifMatch     *string
 
 			params = mux.Vars(r)
 		)
@@ -1211,7 +1236,11 @@ func DecodeUpdateGroupsioMailingListRequest(mux goahttp.Muxer, decoder func(*htt
 		if bearerTokenRaw != "" {
 			bearerToken = &bearerTokenRaw
 		}
-		payload = NewUpdateGroupsioMailingListPayload(&body, subgroupID, bearerToken)
+		ifMatchRaw := r.Header.Get("If-Match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
+		payload = NewUpdateGroupsioMailingListPayload(&body, subgroupID, bearerToken, ifMatch)
 		if payload.BearerToken != nil {
 			if strings.Contains(*payload.BearerToken, " ") {
 				// Remove authorization scheme prefix (e.g. "Bearer")
@@ -1272,6 +1301,19 @@ func EncodeUpdateGroupsioMailingListError(encoder func(context.Context, http.Res
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusNotFound)
+			return enc.Encode(body)
+		case "PreconditionFailed":
+			var res *mailinglist.PreconditionFailedError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateGroupsioMailingListPreconditionFailedResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "ServiceUnavailable":
 			var res *mailinglist.ServiceUnavailableError
@@ -2747,9 +2789,12 @@ func EncodeAddGroupsioMemberError(encoder func(context.Context, http.ResponseWri
 // the mailing-list get-groupsio-member endpoint.
 func EncodeGetGroupsioMemberResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
 	return func(ctx context.Context, w http.ResponseWriter, v any) error {
-		res, _ := v.(*mailinglist.GroupsioMember)
+		res, _ := v.(*mailinglist.GetGroupsioMemberResult)
 		enc := encoder(ctx, w)
 		body := NewGetGroupsioMemberResponseBody(res)
+		if res.Etag != nil {
+			w.Header().Set("Etag", *res.Etag)
+		}
 		w.WriteHeader(http.StatusOK)
 		return enc.Encode(body)
 	}
@@ -2882,6 +2927,7 @@ func DecodeUpdateGroupsioMemberRequest(mux goahttp.Muxer, decoder func(*http.Req
 			subgroupID  string
 			memberID    string
 			bearerToken *string
+			ifMatch     *string
 
 			params = mux.Vars(r)
 		)
@@ -2891,7 +2937,11 @@ func DecodeUpdateGroupsioMemberRequest(mux goahttp.Muxer, decoder func(*http.Req
 		if bearerTokenRaw != "" {
 			bearerToken = &bearerTokenRaw
 		}
-		payload = NewUpdateGroupsioMemberPayload(&body, subgroupID, memberID, bearerToken)
+		ifMatchRaw := r.Header.Get("If-Match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
+		payload = NewUpdateGroupsioMemberPayload(&body, subgroupID, memberID, bearerToken, ifMatch)
 		if payload.BearerToken != nil {
 			if strings.Contains(*payload.BearerToken, " ") {
 				// Remove authorization scheme prefix (e.g. "Bearer")
@@ -2952,6 +3002,19 @@ func EncodeUpdateGroupsioMemberError(encoder func(context.Context, http.Response
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusNotFound)
+			return enc.Encode(body)
+		case "PreconditionFailed":
+			var res *mailinglist.PreconditionFailedError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateGroupsioMemberPreconditionFailedResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "ServiceUnavailable":
 			var res *mailinglist.ServiceUnavailableError

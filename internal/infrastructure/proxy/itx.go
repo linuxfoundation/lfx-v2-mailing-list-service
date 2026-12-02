@@ -43,6 +43,16 @@ type itx struct {
 	config     Config
 }
 
+// writeHeaders returns the headers of an update request: the JSON content type, and the If-Match
+// precondition when the caller sent one.
+func writeHeaders(ifMatch string) map[string]string {
+	headers := map[string]string{"Content-Type": "application/json"}
+	if ifMatch != "" {
+		headers["If-Match"] = ifMatch
+	}
+	return headers
+}
+
 // buildURL constructs an ITX endpoint URL from path segments using url.JoinPath,
 // making it safe regardless of whether BaseURL has a trailing slash.
 func (c *itx) buildURL(paths ...string) (string, error) {
@@ -59,6 +69,8 @@ func (c *itx) mapHTTPError(statusCode int, body []byte) error {
 		return errs.NewValidation(fmt.Sprintf("bad request: %s", msg))
 	case http.StatusConflict:
 		return errs.NewConflict(fmt.Sprintf("conflict: %s", msg))
+	case http.StatusPreconditionFailed:
+		return errs.NewPreconditionFailed(fmt.Sprintf("precondition failed: %s", msg))
 	case http.StatusServiceUnavailable, http.StatusBadGateway, http.StatusGatewayTimeout:
 		return errs.NewServiceUnavailable(fmt.Sprintf("ITX service unavailable: %s", msg))
 	default:
@@ -111,7 +123,7 @@ func (c *itx) UpdateService(ctx context.Context, serviceID string, svc *model.Gr
 	if err != nil {
 		return nil, errs.NewUnexpected("failed to build URL", err)
 	}
-	resp, err := c.httpClient.Request(ctx, http.MethodPut, u, bytes.NewReader(bodyBytes), map[string]string{"Content-Type": "application/json"})
+	resp, err := c.httpClient.Request(ctx, http.MethodPut, u, bytes.NewReader(bodyBytes), writeHeaders(svc.IfMatch))
 	if err != nil {
 		return nil, c.handleRequestError(err)
 	}
@@ -156,7 +168,9 @@ func (c *itx) getService(ctx context.Context, serviceID string) (*model.GroupsIO
 	if err := json.Unmarshal(resp.Body, &wire); err != nil {
 		return nil, errs.NewUnexpected("failed to parse response", err)
 	}
-	return fromWireService(&wire), nil
+	svc := fromWireService(&wire)
+	svc.ETag = resp.Headers.Get("ETag")
+	return svc, nil
 }
 
 // ---- GroupsIOMailingListWriter implementation ----
@@ -174,7 +188,9 @@ func (c *itx) getSubgroup(ctx context.Context, mailingListID string) (*model.Gro
 	if err := json.Unmarshal(resp.Body, &wire); err != nil {
 		return nil, errs.NewUnexpected("failed to parse response", err)
 	}
-	return fromWireSubgroup(&wire), nil
+	ml := fromWireSubgroup(&wire)
+	ml.ETag = resp.Headers.Get("ETag")
+	return ml, nil
 }
 
 // CreateMailingList creates a new GroupsIO mailing list (subgroup).
@@ -211,7 +227,7 @@ func (c *itx) UpdateMailingList(ctx context.Context, mailingListID string, ml *m
 	if err != nil {
 		return nil, errs.NewUnexpected("failed to build URL", err)
 	}
-	resp, err := c.httpClient.Request(ctx, http.MethodPut, u, bytes.NewReader(bodyBytes), map[string]string{"Content-Type": "application/json"})
+	resp, err := c.httpClient.Request(ctx, http.MethodPut, u, bytes.NewReader(bodyBytes), writeHeaders(ml.IfMatch))
 	if err != nil {
 		return nil, c.handleRequestError(err)
 	}
@@ -310,7 +326,9 @@ func (c *itx) getMember(ctx context.Context, mailingListID string, memberID stri
 	if err := json.Unmarshal(resp.Body, &wire); err != nil {
 		return nil, errs.NewUnexpected("failed to parse response", err)
 	}
-	return fromWireMember(&wire), nil
+	member := fromWireMember(&wire)
+	member.ETag = resp.Headers.Get("ETag")
+	return member, nil
 }
 
 // AddMember adds a new member to a GroupsIO mailing list (subgroup).
@@ -347,7 +365,7 @@ func (c *itx) UpdateMember(ctx context.Context, mailingListID string, memberID s
 	if err != nil {
 		return nil, errs.NewUnexpected("failed to build URL", err)
 	}
-	resp, err := c.httpClient.Request(ctx, http.MethodPut, u, bytes.NewReader(bodyBytes), map[string]string{"Content-Type": "application/json"})
+	resp, err := c.httpClient.Request(ctx, http.MethodPut, u, bytes.NewReader(bodyBytes), writeHeaders(member.IfMatch))
 	if err != nil {
 		return nil, c.handleRequestError(err)
 	}

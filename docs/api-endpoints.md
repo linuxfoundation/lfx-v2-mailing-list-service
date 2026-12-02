@@ -19,8 +19,8 @@ Base URL (local): `http://localhost:8080`
 |--------|------|------|-------------|
 | `GET` | `/groupsio/services` | JWT | List services, optionally filtered by `?project_uid=<uuid>` |
 | `POST` | `/groupsio/services` | JWT | Create a service |
-| `GET` | `/groupsio/services/{service_id}` | JWT | Get a service by ID |
-| `PUT` | `/groupsio/services/{service_id}` | JWT | Update a service |
+| `GET` | `/groupsio/services/{service_id}` | JWT | Get a service by ID; returns an `ETag` header |
+| `PUT` | `/groupsio/services/{service_id}` | JWT | Update a service; optional `If-Match` (`412` if stale) |
 | `DELETE` | `/groupsio/services/{service_id}` | JWT | Delete a service |
 | `GET` | `/groupsio/services/_projects` | JWT | List projects that have GroupsIO services |
 | `GET` | `/groupsio/services/find_parent?project_uid=<uuid>` | JWT | Find the parent service for a project |
@@ -31,8 +31,8 @@ Base URL (local): `http://localhost:8080`
 |--------|------|------|-------------|
 | `GET` | `/groupsio/mailing-lists` | JWT | List mailing lists, filtered by `?project_uid=<uuid>` and/or `?committee_uid=<uuid>` |
 | `POST` | `/groupsio/mailing-lists` | JWT | Create a mailing list |
-| `GET` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Get a mailing list by ID |
-| `PUT` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Update a mailing list |
+| `GET` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Get a mailing list by ID; returns an `ETag` header |
+| `PUT` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Update a mailing list; optional `If-Match` (`412` if stale) |
 | `DELETE` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Delete a mailing list |
 | `GET` | `/groupsio/mailing-lists/count?project_uid=<uuid>` | JWT | Get mailing list count for a project |
 | `GET` | `/groupsio/mailing-lists/{subgroup_id}/member_count` | JWT | Get member count for a mailing list |
@@ -49,8 +49,8 @@ Base URL (local): `http://localhost:8080`
 |--------|------|------|-------------|
 | `GET` | `/groupsio/mailing-lists/{subgroup_id}/members` | JWT | List members of a mailing list |
 | `POST` | `/groupsio/mailing-lists/{subgroup_id}/members` | JWT (writer) or JWT (self, public list only) | Add a member to a mailing list — see "Add a member" under GroupsIO Members below for the writer-vs-self-service distinction |
-| `GET` | `/groupsio/mailing-lists/{subgroup_id}/members/{member_id}` | JWT | Get a member by ID |
-| `PUT` | `/groupsio/mailing-lists/{subgroup_id}/members/{member_id}` | JWT | Update a member |
+| `GET` | `/groupsio/mailing-lists/{subgroup_id}/members/{member_id}` | JWT | Get a member by ID; returns an `ETag` header |
+| `PUT` | `/groupsio/mailing-lists/{subgroup_id}/members/{member_id}` | JWT | Update a member; optional `If-Match` (`412` if stale) |
 | `DELETE` | `/groupsio/mailing-lists/{subgroup_id}/members/{member_id}` | JWT | Remove a member |
 | `POST` | `/groupsio/mailing-lists/{subgroup_id}/invitemembers` | JWT | Invite members by email |
 
@@ -77,6 +77,21 @@ Base URL (local): `http://localhost:8080`
 | `GET` | `/_groupsio/openapi3.yaml` | None | OpenAPI 3.0 (YAML) |
 
 ---
+
+## Optimistic concurrency (ETag / If-Match)
+
+`GET` on a service, a mailing list and a member returns an `ETag` response header naming the resource's current revision, as a bare number (for example `ETag: 7`, the same format as the project and committee services). The create and update responses return no `ETag`; read the resource again before the next update.
+
+The matching `PUT` endpoints accept an optional `If-Match` request header carrying the `ETag` from the `GET`:
+
+- Matching revision: the update is applied.
+- Stale revision: `412 Precondition Failed`; read the resource again and retry.
+- Not a plain non-negative number (quoted, weak or signed values): `400`. `*` or an empty value means no precondition.
+- Header omitted: the update is applied without a check. `If-Match` is optional for now so existing clients keep working; it will become required once clients send it.
+
+The check is made before Groups.io is changed. If another update lands in the short window after that check, the write to the ITX record can still be rejected with `412`, but the Groups.io change has already been made; read the resource again to see the result.
+
+A revision changes when a client-visible field changes. Subscriber-count changes and routine Groups.io syncs that rewrite values already stored do not change it, so they do not invalidate an `ETag` a client holds.
 
 ## Examples
 
@@ -107,8 +122,9 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 **Get a service:**
 ```bash
-curl -H "Authorization: Bearer $TOKEN" \
+curl -i -H "Authorization: Bearer $TOKEN" \
   "$BASE/groupsio/services/<service-id>"
+# ETag: 7
 ```
 
 **Find parent service for a project:**
@@ -125,9 +141,10 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
   "$BASE/groupsio/services"
 ```
 
-**Update a service:**
+**Update a service** (the optional `If-Match` is the `ETag` from the `GET`; a stale value returns `412`):
 ```bash
 curl -X PUT -H "Authorization: Bearer $TOKEN" \
+  -H "If-Match: 7" \
   -H "Content-Type: application/json" \
   -d '{"status":"inactive"}' \
   "$BASE/groupsio/services/<service-id>"
@@ -207,9 +224,10 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
   "$BASE/groupsio/mailing-lists"
 ```
 
-**Update a mailing list:**
+**Update a mailing list** (optional `If-Match`, as for services; `412` if stale):
 ```bash
 curl -X PUT -H "Authorization: Bearer $TOKEN" \
+  -H "If-Match: 7" \
   -H "Content-Type: application/json" \
   -d '{"description":"Updated description"}' \
   "$BASE/groupsio/mailing-lists/<subgroup-id>"
@@ -452,9 +470,10 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
   "$BASE/groupsio/mailing-lists/<public-subgroup-id>/members"
 ```
 
-**Update a member:**
+**Update a member** (optional `If-Match`, as for services; `412` if stale):
 ```bash
 curl -X PUT -H "Authorization: Bearer $TOKEN" \
+  -H "If-Match: 7" \
   -H "Content-Type: application/json" \
   -d '{"delivery_mode":"digest"}' \
   "$BASE/groupsio/mailing-lists/<subgroup-id>/members/<member-id>"

@@ -29,6 +29,20 @@ func DirectionOverrideAttribute() {
 	})
 }
 
+// EtagAttribute is a reusable ETag header attribute (for responses).
+func EtagAttribute() {
+	dsl.Attribute("etag", dsl.String, "ETag header value: the resource's revision", func() {
+		dsl.Example("123")
+	})
+}
+
+// IfMatchAttribute is a reusable optional If-Match header attribute (for conditional updates).
+func IfMatchAttribute() {
+	dsl.Attribute("if_match", dsl.String, "ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since", func() {
+		dsl.Example("123")
+	})
+}
+
 // BadRequestError is the DSL type for a bad request error.
 var BadRequestError = dsl.Type("bad-request-error", func() {
 	dsl.Attribute("message", dsl.String, "Error message", func() {
@@ -512,4 +526,12 @@ var GroupsioArtifactDownloadType = dsl.Type("groupsio-artifact-download", func()
 	dsl.Description("Presigned S3 download URL for a GroupsIO artifact")
 	dsl.Attribute("url", dsl.String, "Presigned S3 download URL (expires in 15 minutes)")
 	dsl.Required("url")
+})
+
+// PreconditionFailedError represents a 412 Precondition Failed error: the If-Match revision is stale.
+var PreconditionFailedError = dsl.Type("precondition-failed-error", func() {
+	dsl.Attribute("message", dsl.String, "Error message", func() {
+		dsl.Example("The resource has been modified since it was read; fetch it again and retry.")
+	})
+	dsl.Required("message")
 })
