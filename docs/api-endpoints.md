@@ -87,8 +87,12 @@ The matching `PUT` endpoints accept an optional `If-Match` request header carryi
 - Matching revision: the update is applied.
 - Stale revision: `412 Precondition Failed`; read the resource again and retry.
 - A non-negative number, plain (`7`) or quoted (`"7"`): accepted.
-- The wildcard `*`, a weak value such as `W/"7"`, a signed number, any other value, an empty value, or a header sent more than once: `400`.
+- The wildcard `*`, a weak value such as `W/"7"`, a signed number, or any other value: `400`.
 - Header omitted: the update is applied without a check. `If-Match` is optional for now so existing clients keep working; it will become required once clients send it.
+
+This service reads the header through its generated decoders, which treat an empty `If-Match` as omitted and read only the first value if the header is repeated. So here an empty header means no precondition, and only the first value of a repeated header is checked. ITX itself rejects an empty or repeated `If-Match` with `400`, but only when it is called directly, not through this service.
+
+With `GROUPSIO_SOURCE=mock` the `GET` endpoints return no `ETag`, so the read-before-update flow cannot produce a revision in that mode.
 
 ITX reserves the revision before Groups.io is changed (and before a committee event is published), so of two updates based on the same revision only one proceeds and the other returns `412` without changing anything. A revision moves by more than one per update, so always read the resource again for its new `ETag`. If a step after the reservation fails, the revision has still gone up and the next update with the old `ETag` returns `412`; read the resource again and retry.
 
