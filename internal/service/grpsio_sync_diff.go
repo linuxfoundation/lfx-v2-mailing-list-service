@@ -78,7 +78,7 @@ func (o *SyncDiffOrchestrator) ComputeSyncDiff(ctx context.Context, mailingListI
 		return nil, err
 	}
 	if len(ml.Committees) == 0 || ml.Committees[0].UID == "" {
-		return nil, errs.NewValidation(notLinkedToCommitteeValidationMsg, ErrNothingToReconcile)
+		return nil, errs.NewValidation(notLinkedToCommitteeValidationMsg)
 	}
 	committeeUID := ml.Committees[0].UID
 
@@ -136,7 +136,7 @@ func (o *SyncDiffOrchestrator) StartSyncDiff(ctx context.Context, mailingListID 
 		return "", err
 	}
 	if len(ml.Committees) == 0 || ml.Committees[0].UID == "" {
-		return "", errs.NewValidation(notLinkedToCommitteeValidationMsg, ErrNothingToReconcile)
+		return "", errs.NewValidation(notLinkedToCommitteeValidationMsg)
 	}
 	committeeUID := ml.Committees[0].UID
 
