@@ -336,7 +336,7 @@ paths:
             tags:
                 - mailing-list
             summary: get-groupsio-mailing-list mailing-list
-            description: Get a GroupsIO subgroup by ID
+            description: Get a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update
             operationId: mailing-list#get-groupsio-mailing-list
             parameters:
                 - name: subgroup_id
@@ -351,28 +351,36 @@ paths:
             responses:
                 "200":
                     description: OK response.
+                    headers:
+                        ETag:
+                            description: 'ETag header value: the resource''s revision'
+                            schema:
+                                type: string
+                                description: 'ETag header value: the resource''s revision'
+                                example: "123"
+                            example: "123"
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/GroupsioSubgroup'
                             example:
-                                audience_access: Dolorem voluptas aliquam recusandae.
+                                audience_access: Ipsum temporibus.
                                 committee_filters:
                                     - Voting Rep
                                     - Alternate Voting Rep
                                 committee_role_filters:
                                     - chair
                                 committee_uid: 7cad5a8d-19d0-41a4-81a6-043453daf9ee
-                                created_at: Non et quibusdam ut ut consequatur.
-                                description: Ullam ad.
-                                group_id: 9132421558764461136
-                                id: Ea magnam ullam et consequuntur est.
-                                name: Quasi architecto sit quo.
+                                created_at: Et dicta a.
+                                description: Deserunt omnis voluptatem qui dolores alias id.
+                                group_id: 2863514514404890938
+                                id: Cupiditate dolorem neque et quidem est.
+                                name: Ab et totam sapiente voluptatem ea.
                                 project_uid: 7cad5a8d-19d0-41a4-81a6-043453daf9ee
-                                service_id: Facilis sit ut maxime laboriosam animi.
+                                service_id: Sint illo ea doloribus.
                                 sync_mode: manual
-                                type: Velit illo voluptatem consequatur rerum.
-                                updated_at: Aut officiis fuga.
+                                type: Rerum et quasi perspiciatis.
+                                updated_at: Dolores odit et velit.
                 "404":
                     description: 'NotFound: Subgroup not found'
                     content:
@@ -403,7 +411,7 @@ paths:
             tags:
                 - mailing-list
             summary: update-groupsio-mailing-list mailing-list
-            description: Update a GroupsIO subgroup
+            description: Update a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read
             operationId: mailing-list#update-groupsio-mailing-list
             parameters:
                 - name: subgroup_id
@@ -415,6 +423,14 @@ paths:
                     description: Subgroup ID
                     example: Consequatur sed dolor.
                   example: Facere voluptatibus id eos.
+                - name: If-Match
+                  in: header
+                  description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                  schema:
+                    type: string
+                    description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                    example: "123"
+                  example: "123"
             requestBody:
                 description: Request body for update-groupsio-mailing-list.
                 required: true
@@ -486,6 +502,14 @@ paths:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
                                 message: The resource was not found.
+                "412":
+                    description: 'PreconditionFailed: If-Match is stale: the resource changed since it was read'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PreconditionFailedError'
+                            example:
+                                message: The resource has been modified since it was read; fetch it again and retry.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1050,7 +1074,7 @@ paths:
             tags:
                 - mailing-list
             summary: get-groupsio-member mailing-list
-            description: Get a member of a GroupsIO subgroup by ID
+            description: Get a member of a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update
             operationId: mailing-list#get-groupsio-member
             parameters:
                 - name: subgroup_id
@@ -1074,25 +1098,33 @@ paths:
             responses:
                 "200":
                     description: OK response.
+                    headers:
+                        ETag:
+                            description: 'ETag header value: the resource''s revision'
+                            schema:
+                                type: string
+                                description: 'ETag header value: the resource''s revision'
+                                example: "123"
+                            example: "123"
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/GroupsioMember'
                             example:
-                                created_at: Quidem ullam quo et necessitatibus.
-                                delivery_mode: Quo sit et nemo ut voluptates.
-                                email: denis@yundt.net
-                                id: Eius voluptatem omnis aut molestiae et.
-                                job_title: Quae enim minima corrupti consequatur.
-                                member_type: Veritatis quo optio facilis eos esse quas.
-                                mod_status: Ut illo dolor sunt quis.
-                                name: Est ut.
-                                organization: Sit saepe omnis amet.
-                                role: Non voluptatem quo qui.
-                                status: Est ut tempore quibusdam inventore velit.
-                                updated_at: Asperiores consequatur ut voluptate eius perspiciatis.
-                                username: Quis harum quae enim reprehenderit cupiditate aspernatur.
-                                voting_status: Quae rerum voluptas id natus aliquid.
+                                created_at: Fugiat nihil tempora fugit et et.
+                                delivery_mode: Eos eligendi ullam est et fugit.
+                                email: robyn.kiehn@okeefesenger.name
+                                id: Enim pariatur dolores.
+                                job_title: Eius officiis.
+                                member_type: Et vel neque tempora tempore eos.
+                                mod_status: Sit maxime.
+                                name: Sequi vel recusandae ipsum.
+                                organization: Sed aut omnis recusandae eos.
+                                role: Et soluta illo odit qui dolorum nemo.
+                                status: Fuga libero esse repudiandae dolores reiciendis.
+                                updated_at: Magni ipsum blanditiis laudantium optio.
+                                username: Culpa excepturi animi corrupti corporis numquam qui.
+                                voting_status: Iste rerum nam eos nihil.
                 "404":
                     description: 'NotFound: Member not found'
                     content:
@@ -1123,7 +1155,7 @@ paths:
             tags:
                 - mailing-list
             summary: update-groupsio-member mailing-list
-            description: Update a member of a GroupsIO subgroup
+            description: Update a member of a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read
             operationId: mailing-list#update-groupsio-member
             parameters:
                 - name: subgroup_id
@@ -1144,6 +1176,14 @@ paths:
                     description: Member ID
                     example: Reprehenderit velit.
                   example: Accusamus reprehenderit unde error.
+                - name: If-Match
+                  in: header
+                  description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                  schema:
+                    type: string
+                    description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                    example: "123"
+                  example: "123"
             requestBody:
                 description: Request body for update-groupsio-member.
                 required: true
@@ -1197,6 +1237,14 @@ paths:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
                                 message: The resource was not found.
+                "412":
+                    description: 'PreconditionFailed: If-Match is stale: the resource changed since it was read'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PreconditionFailedError'
+                            example:
+                                message: The resource has been modified since it was read; fetch it again and retry.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -2183,7 +2231,7 @@ paths:
             tags:
                 - mailing-list
             summary: get-groupsio-service mailing-list
-            description: Get a GroupsIO service by ID
+            description: Get a GroupsIO service by ID. The ETag response header carries the resource's revision for use as If-Match on update
             operationId: mailing-list#get-groupsio-service
             parameters:
                 - name: service_id
@@ -2198,20 +2246,28 @@ paths:
             responses:
                 "200":
                     description: OK response.
+                    headers:
+                        ETag:
+                            description: 'ETag header value: the resource''s revision'
+                            schema:
+                                type: string
+                                description: 'ETag header value: the resource''s revision'
+                                example: "123"
+                            example: "123"
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/GroupsioService'
                             example:
-                                created_at: Rerum dolores corporis.
-                                domain: Consequuntur alias quo modi odit.
-                                group_id: 4945657367719922128
-                                id: Molestiae amet nemo.
-                                prefix: Assumenda repellendus quas rerum cum.
+                                created_at: Voluptatum saepe.
+                                domain: Voluptas maxime voluptas recusandae provident.
+                                group_id: 7322379372301516196
+                                id: Necessitatibus officia molestiae harum eos.
+                                prefix: Architecto magnam ut.
                                 project_uid: 7cad5a8d-19d0-41a4-81a6-043453daf9ee
-                                status: Est earum.
+                                status: Amet quia qui.
                                 type: v2_primary
-                                updated_at: Ea enim voluptatem quia in.
+                                updated_at: Nihil quaerat minima est.
                 "404":
                     description: 'NotFound: Service not found'
                     content:
@@ -2242,7 +2298,7 @@ paths:
             tags:
                 - mailing-list
             summary: update-groupsio-service mailing-list
-            description: Update a GroupsIO service
+            description: Update a GroupsIO service. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read
             operationId: mailing-list#update-groupsio-service
             parameters:
                 - name: service_id
@@ -2254,6 +2310,14 @@ paths:
                     description: Service ID
                     example: Aut veniam alias voluptates odit.
                   example: Odio voluptatem dolor molestiae ipsum sit delectus.
+                - name: If-Match
+                  in: header
+                  description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                  schema:
+                    type: string
+                    description: ETag from a previous GET. When sent, the update is rejected with 412 if the resource changed since
+                    example: "123"
+                  example: "123"
             requestBody:
                 description: Request body for update-groupsio-service.
                 required: true
@@ -2301,6 +2365,14 @@ paths:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
                                 message: The resource was not found.
+                "412":
+                    description: 'PreconditionFailed: If-Match is stale: the resource changed since it was read'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PreconditionFailedError'
+                            example:
+                                message: The resource has been modified since it was read; fetch it again and retry.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -4144,6 +4216,18 @@ components:
             description: Service not found
             example:
                 message: The resource was not found.
+            required:
+                - message
+        PreconditionFailedError:
+            type: object
+            properties:
+                message:
+                    type: string
+                    description: Error message
+                    example: The resource has been modified since it was read; fetch it again and retry.
+            description: 'If-Match is stale: the resource changed since it was read'
+            example:
+                message: The resource has been modified since it was read; fetch it again and retry.
             required:
                 - message
         ServiceUnavailableError:

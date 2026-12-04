@@ -66,6 +66,7 @@ func ParseEndpoint(
 		mailingListUpdateGroupsioServiceBodyFlag        = mailingListUpdateGroupsioServiceFlags.String("body", "REQUIRED", "")
 		mailingListUpdateGroupsioServiceServiceIDFlag   = mailingListUpdateGroupsioServiceFlags.String("service-id", "REQUIRED", "Service ID")
 		mailingListUpdateGroupsioServiceBearerTokenFlag = mailingListUpdateGroupsioServiceFlags.String("bearer-token", "", "")
+		mailingListUpdateGroupsioServiceIfMatchFlag     = mailingListUpdateGroupsioServiceFlags.String("if-match", "", "")
 
 		mailingListDeleteGroupsioServiceFlags           = flag.NewFlagSet("delete-groupsio-service", flag.ExitOnError)
 		mailingListDeleteGroupsioServiceServiceIDFlag   = mailingListDeleteGroupsioServiceFlags.String("service-id", "REQUIRED", "Service ID")
@@ -95,6 +96,7 @@ func ParseEndpoint(
 		mailingListUpdateGroupsioMailingListBodyFlag        = mailingListUpdateGroupsioMailingListFlags.String("body", "REQUIRED", "")
 		mailingListUpdateGroupsioMailingListSubgroupIDFlag  = mailingListUpdateGroupsioMailingListFlags.String("subgroup-id", "REQUIRED", "Subgroup ID")
 		mailingListUpdateGroupsioMailingListBearerTokenFlag = mailingListUpdateGroupsioMailingListFlags.String("bearer-token", "", "")
+		mailingListUpdateGroupsioMailingListIfMatchFlag     = mailingListUpdateGroupsioMailingListFlags.String("if-match", "", "")
 
 		mailingListDeleteGroupsioMailingListFlags           = flag.NewFlagSet("delete-groupsio-mailing-list", flag.ExitOnError)
 		mailingListDeleteGroupsioMailingListSubgroupIDFlag  = mailingListDeleteGroupsioMailingListFlags.String("subgroup-id", "REQUIRED", "Subgroup ID")
@@ -158,6 +160,7 @@ func ParseEndpoint(
 		mailingListUpdateGroupsioMemberSubgroupIDFlag  = mailingListUpdateGroupsioMemberFlags.String("subgroup-id", "REQUIRED", "Subgroup ID")
 		mailingListUpdateGroupsioMemberMemberIDFlag    = mailingListUpdateGroupsioMemberFlags.String("member-id", "REQUIRED", "Member ID")
 		mailingListUpdateGroupsioMemberBearerTokenFlag = mailingListUpdateGroupsioMemberFlags.String("bearer-token", "", "")
+		mailingListUpdateGroupsioMemberIfMatchFlag     = mailingListUpdateGroupsioMemberFlags.String("if-match", "", "")
 
 		mailingListDeleteGroupsioMemberFlags           = flag.NewFlagSet("delete-groupsio-member", flag.ExitOnError)
 		mailingListDeleteGroupsioMemberSubgroupIDFlag  = mailingListDeleteGroupsioMemberFlags.String("subgroup-id", "REQUIRED", "Subgroup ID")
@@ -383,7 +386,7 @@ func ParseEndpoint(
 				data, err = mailinglistc.BuildGetGroupsioServicePayload(*mailingListGetGroupsioServiceServiceIDFlag, *mailingListGetGroupsioServiceBearerTokenFlag)
 			case "update-groupsio-service":
 				endpoint = c.UpdateGroupsioService()
-				data, err = mailinglistc.BuildUpdateGroupsioServicePayload(*mailingListUpdateGroupsioServiceBodyFlag, *mailingListUpdateGroupsioServiceServiceIDFlag, *mailingListUpdateGroupsioServiceBearerTokenFlag)
+				data, err = mailinglistc.BuildUpdateGroupsioServicePayload(*mailingListUpdateGroupsioServiceBodyFlag, *mailingListUpdateGroupsioServiceServiceIDFlag, *mailingListUpdateGroupsioServiceBearerTokenFlag, *mailingListUpdateGroupsioServiceIfMatchFlag)
 			case "delete-groupsio-service":
 				endpoint = c.DeleteGroupsioService()
 				data, err = mailinglistc.BuildDeleteGroupsioServicePayload(*mailingListDeleteGroupsioServiceServiceIDFlag, *mailingListDeleteGroupsioServiceBearerTokenFlag)
@@ -404,7 +407,7 @@ func ParseEndpoint(
 				data, err = mailinglistc.BuildGetGroupsioMailingListPayload(*mailingListGetGroupsioMailingListSubgroupIDFlag, *mailingListGetGroupsioMailingListBearerTokenFlag)
 			case "update-groupsio-mailing-list":
 				endpoint = c.UpdateGroupsioMailingList()
-				data, err = mailinglistc.BuildUpdateGroupsioMailingListPayload(*mailingListUpdateGroupsioMailingListBodyFlag, *mailingListUpdateGroupsioMailingListSubgroupIDFlag, *mailingListUpdateGroupsioMailingListBearerTokenFlag)
+				data, err = mailinglistc.BuildUpdateGroupsioMailingListPayload(*mailingListUpdateGroupsioMailingListBodyFlag, *mailingListUpdateGroupsioMailingListSubgroupIDFlag, *mailingListUpdateGroupsioMailingListBearerTokenFlag, *mailingListUpdateGroupsioMailingListIfMatchFlag)
 			case "delete-groupsio-mailing-list":
 				endpoint = c.DeleteGroupsioMailingList()
 				data, err = mailinglistc.BuildDeleteGroupsioMailingListPayload(*mailingListDeleteGroupsioMailingListSubgroupIDFlag, *mailingListDeleteGroupsioMailingListBearerTokenFlag)
@@ -443,7 +446,7 @@ func ParseEndpoint(
 				data, err = mailinglistc.BuildGetGroupsioMemberPayload(*mailingListGetGroupsioMemberSubgroupIDFlag, *mailingListGetGroupsioMemberMemberIDFlag, *mailingListGetGroupsioMemberBearerTokenFlag)
 			case "update-groupsio-member":
 				endpoint = c.UpdateGroupsioMember()
-				data, err = mailinglistc.BuildUpdateGroupsioMemberPayload(*mailingListUpdateGroupsioMemberBodyFlag, *mailingListUpdateGroupsioMemberSubgroupIDFlag, *mailingListUpdateGroupsioMemberMemberIDFlag, *mailingListUpdateGroupsioMemberBearerTokenFlag)
+				data, err = mailinglistc.BuildUpdateGroupsioMemberPayload(*mailingListUpdateGroupsioMemberBodyFlag, *mailingListUpdateGroupsioMemberSubgroupIDFlag, *mailingListUpdateGroupsioMemberMemberIDFlag, *mailingListUpdateGroupsioMemberBearerTokenFlag, *mailingListUpdateGroupsioMemberIfMatchFlag)
 			case "delete-groupsio-member":
 				endpoint = c.DeleteGroupsioMember()
 				data, err = mailinglistc.BuildDeleteGroupsioMemberPayload(*mailingListDeleteGroupsioMemberSubgroupIDFlag, *mailingListDeleteGroupsioMemberMemberIDFlag, *mailingListDeleteGroupsioMemberBearerTokenFlag)
@@ -479,15 +482,15 @@ func mailingListUsage() {
 	fmt.Fprintln(os.Stderr, `    readyz: Check if the service is able to take inbound requests.`)
 	fmt.Fprintln(os.Stderr, `    list-groupsio-services: List GroupsIO services, optionally filtered by project UID`)
 	fmt.Fprintln(os.Stderr, `    create-groupsio-service: Create a GroupsIO service`)
-	fmt.Fprintln(os.Stderr, `    get-groupsio-service: Get a GroupsIO service by ID`)
-	fmt.Fprintln(os.Stderr, `    update-groupsio-service: Update a GroupsIO service`)
+	fmt.Fprintln(os.Stderr, `    get-groupsio-service: Get a GroupsIO service by ID. The ETag response header carries the resource's revision for use as If-Match on update`)
+	fmt.Fprintln(os.Stderr, `    update-groupsio-service: Update a GroupsIO service. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
 	fmt.Fprintln(os.Stderr, `    delete-groupsio-service: Delete a GroupsIO service`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-service-projects: Get projects that have GroupsIO services`)
 	fmt.Fprintln(os.Stderr, `    find-parent-groupsio-service: Find the parent GroupsIO service for a project`)
 	fmt.Fprintln(os.Stderr, `    list-groupsio-mailing-lists: List GroupsIO subgroups, optionally filtered by project UID and/or committee UID`)
 	fmt.Fprintln(os.Stderr, `    create-groupsio-mailing-list: Create a GroupsIO subgroup`)
-	fmt.Fprintln(os.Stderr, `    get-groupsio-mailing-list: Get a GroupsIO subgroup by ID`)
-	fmt.Fprintln(os.Stderr, `    update-groupsio-mailing-list: Update a GroupsIO subgroup`)
+	fmt.Fprintln(os.Stderr, `    get-groupsio-mailing-list: Get a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update`)
+	fmt.Fprintln(os.Stderr, `    update-groupsio-mailing-list: Update a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
 	fmt.Fprintln(os.Stderr, `    delete-groupsio-mailing-list: Delete a GroupsIO subgroup`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-mailing-list-count: Get count of GroupsIO subgroups for a project`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-mailing-list-member-count: Get count of members in a GroupsIO subgroup`)
@@ -499,8 +502,8 @@ func mailingListUsage() {
 	fmt.Fprintln(os.Stderr, `    get-groupsio-mailing-list-sync-apply-status: Get the progress/result of a sync-apply job started by start-groupsio-mailing-list-sync-apply`)
 	fmt.Fprintln(os.Stderr, `    list-groupsio-members: List members of a GroupsIO subgroup`)
 	fmt.Fprintln(os.Stderr, `    add-groupsio-member: Add a member to a GroupsIO subgroup`)
-	fmt.Fprintln(os.Stderr, `    get-groupsio-member: Get a member of a GroupsIO subgroup by ID`)
-	fmt.Fprintln(os.Stderr, `    update-groupsio-member: Update a member of a GroupsIO subgroup`)
+	fmt.Fprintln(os.Stderr, `    get-groupsio-member: Get a member of a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update`)
+	fmt.Fprintln(os.Stderr, `    update-groupsio-member: Update a member of a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
 	fmt.Fprintln(os.Stderr, `    delete-groupsio-member: Delete a member from a GroupsIO subgroup`)
 	fmt.Fprintln(os.Stderr, `    invite-groupsio-members: Invite members to a GroupsIO subgroup by email`)
 	fmt.Fprintln(os.Stderr, `    check-groupsio-subscriber: Check if an email address is subscribed to a GroupsIO subgroup`)
@@ -591,7 +594,7 @@ func mailingListGetGroupsioServiceUsage() {
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Get a GroupsIO service by ID`)
+	fmt.Fprintln(os.Stderr, `Get a GroupsIO service by ID. The ETag response header carries the resource's revision for use as If-Match on update`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -service-id STRING: Service ID`)
@@ -608,20 +611,22 @@ func mailingListUpdateGroupsioServiceUsage() {
 	fmt.Fprint(os.Stderr, " -body JSON")
 	fmt.Fprint(os.Stderr, " -service-id STRING")
 	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match STRING")
 	fmt.Fprintln(os.Stderr)
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Update a GroupsIO service`)
+	fmt.Fprintln(os.Stderr, `Update a GroupsIO service. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)
 	fmt.Fprintln(os.Stderr, `    -service-id STRING: Service ID`)
 	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match STRING: `)
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-service --body '{\n      \"domain\": \"Aut nesciunt ut illum aperiam.\",\n      \"group_id\": 7612229757927474064,\n      \"prefix\": \"Sit commodi.\",\n      \"project_uid\": \"7cad5a8d-19d0-41a4-81a6-043453daf9ee\",\n      \"status\": \"Eum nihil et rerum et enim ea.\",\n      \"type\": \"v2_primary\"\n   }' --service-id \"Aut veniam alias voluptates odit.\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-service --body '{\n      \"domain\": \"Aut nesciunt ut illum aperiam.\",\n      \"group_id\": 7612229757927474064,\n      \"prefix\": \"Sit commodi.\",\n      \"project_uid\": \"7cad5a8d-19d0-41a4-81a6-043453daf9ee\",\n      \"status\": \"Eum nihil et rerum et enim ea.\",\n      \"type\": \"v2_primary\"\n   }' --service-id \"Aut veniam alias voluptates odit.\" --bearer-token \"eyJhbGci...\" --if-match \"123\"")
 }
 
 func mailingListDeleteGroupsioServiceUsage() {
@@ -733,7 +738,7 @@ func mailingListGetGroupsioMailingListUsage() {
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Get a GroupsIO subgroup by ID`)
+	fmt.Fprintln(os.Stderr, `Get a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -subgroup-id STRING: Subgroup ID`)
@@ -750,20 +755,22 @@ func mailingListUpdateGroupsioMailingListUsage() {
 	fmt.Fprint(os.Stderr, " -body JSON")
 	fmt.Fprint(os.Stderr, " -subgroup-id STRING")
 	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match STRING")
 	fmt.Fprintln(os.Stderr)
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Update a GroupsIO subgroup`)
+	fmt.Fprintln(os.Stderr, `Update a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)
 	fmt.Fprintln(os.Stderr, `    -subgroup-id STRING: Subgroup ID`)
 	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match STRING: `)
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-mailing-list --body '{\n      \"audience_access\": \"Est sed est.\",\n      \"committee_filters\": [\n         \"Voting Rep\",\n         \"Alternate Voting Rep\"\n      ],\n      \"committee_role_filters\": [\n         \"chair\"\n      ],\n      \"committee_uid\": \"7cad5a8d-19d0-41a4-81a6-043453daf9ee\",\n      \"description\": \"Nostrum quia nam perferendis aut.\",\n      \"group_id\": 4112760391318865184,\n      \"name\": \"Sunt optio.\",\n      \"project_uid\": \"7cad5a8d-19d0-41a4-81a6-043453daf9ee\",\n      \"service_id\": \"Qui aut sunt modi.\",\n      \"sync_mode\": \"manual\",\n      \"type\": \"Blanditiis occaecati impedit.\"\n   }' --subgroup-id \"Consequatur sed dolor.\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-mailing-list --body '{\n      \"audience_access\": \"Est sed est.\",\n      \"committee_filters\": [\n         \"Voting Rep\",\n         \"Alternate Voting Rep\"\n      ],\n      \"committee_role_filters\": [\n         \"chair\"\n      ],\n      \"committee_uid\": \"7cad5a8d-19d0-41a4-81a6-043453daf9ee\",\n      \"description\": \"Nostrum quia nam perferendis aut.\",\n      \"group_id\": 4112760391318865184,\n      \"name\": \"Sunt optio.\",\n      \"project_uid\": \"7cad5a8d-19d0-41a4-81a6-043453daf9ee\",\n      \"service_id\": \"Qui aut sunt modi.\",\n      \"sync_mode\": \"manual\",\n      \"type\": \"Blanditiis occaecati impedit.\"\n   }' --subgroup-id \"Consequatur sed dolor.\" --bearer-token \"eyJhbGci...\" --if-match \"123\"")
 }
 
 func mailingListDeleteGroupsioMailingListUsage() {
@@ -1012,7 +1019,7 @@ func mailingListGetGroupsioMemberUsage() {
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Get a member of a GroupsIO subgroup by ID`)
+	fmt.Fprintln(os.Stderr, `Get a member of a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -subgroup-id STRING: Subgroup ID`)
@@ -1031,21 +1038,23 @@ func mailingListUpdateGroupsioMemberUsage() {
 	fmt.Fprint(os.Stderr, " -subgroup-id STRING")
 	fmt.Fprint(os.Stderr, " -member-id STRING")
 	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match STRING")
 	fmt.Fprintln(os.Stderr)
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Update a member of a GroupsIO subgroup`)
+	fmt.Fprintln(os.Stderr, `Update a member of a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)
 	fmt.Fprintln(os.Stderr, `    -subgroup-id STRING: Subgroup ID`)
 	fmt.Fprintln(os.Stderr, `    -member-id STRING: Member ID`)
 	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match STRING: `)
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-member --body '{\n      \"delivery_mode\": \"email_delivery_none\",\n      \"email\": \"jamel@dickistreich.net\",\n      \"job_title\": \"Est aut voluptatem qui consequatur maxime.\",\n      \"member_type\": \"direct\",\n      \"mod_status\": \"moderator\",\n      \"name\": \"Ullam libero.\",\n      \"organization\": \"Magni dolor aut voluptatem repudiandae.\"\n   }' --subgroup-id \"Eum amet itaque.\" --member-id \"Reprehenderit velit.\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-member --body '{\n      \"delivery_mode\": \"email_delivery_none\",\n      \"email\": \"jamel@dickistreich.net\",\n      \"job_title\": \"Est aut voluptatem qui consequatur maxime.\",\n      \"member_type\": \"direct\",\n      \"mod_status\": \"moderator\",\n      \"name\": \"Ullam libero.\",\n      \"organization\": \"Magni dolor aut voluptatem repudiandae.\"\n   }' --subgroup-id \"Eum amet itaque.\" --member-id \"Reprehenderit velit.\" --bearer-token \"eyJhbGci...\" --if-match \"123\"")
 }
 
 func mailingListDeleteGroupsioMemberUsage() {

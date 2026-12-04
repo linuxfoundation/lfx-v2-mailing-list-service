@@ -237,26 +237,7 @@ type CreateGroupsioServiceResponseBody struct {
 
 // GetGroupsioServiceResponseBody is the type of the "mailing-list" service
 // "get-groupsio-service" endpoint HTTP response body.
-type GetGroupsioServiceResponseBody struct {
-	// Service ID
-	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
-	// LFX v2 project UID
-	ProjectUID *string `form:"project_uid,omitempty" json:"project_uid,omitempty" xml:"project_uid,omitempty"`
-	// Service type
-	Type *string `form:"type,omitempty" json:"type,omitempty" xml:"type,omitempty"`
-	// GroupsIO group ID
-	GroupID *int64 `form:"group_id,omitempty" json:"group_id,omitempty" xml:"group_id,omitempty"`
-	// Service domain
-	Domain *string `form:"domain,omitempty" json:"domain,omitempty" xml:"domain,omitempty"`
-	// Email prefix
-	Prefix *string `form:"prefix,omitempty" json:"prefix,omitempty" xml:"prefix,omitempty"`
-	// Service status
-	Status *string `form:"status,omitempty" json:"status,omitempty" xml:"status,omitempty"`
-	// Creation timestamp
-	CreatedAt *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
-	// Last update timestamp
-	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
-}
+type GetGroupsioServiceResponseBody GroupsioServiceResponseBody
 
 // UpdateGroupsioServiceResponseBody is the type of the "mailing-list" service
 // "update-groupsio-service" endpoint HTTP response body.
@@ -363,44 +344,7 @@ type CreateGroupsioMailingListResponseBody struct {
 
 // GetGroupsioMailingListResponseBody is the type of the "mailing-list" service
 // "get-groupsio-mailing-list" endpoint HTTP response body.
-type GetGroupsioMailingListResponseBody struct {
-	// Subgroup ID
-	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
-	// LFX v2 project UID
-	ProjectUID *string `form:"project_uid,omitempty" json:"project_uid,omitempty" xml:"project_uid,omitempty"`
-	// LFX v2 committee UID
-	CommitteeUID *string `form:"committee_uid,omitempty" json:"committee_uid,omitempty" xml:"committee_uid,omitempty"`
-	// Parent GroupsIO service ID
-	ServiceID *string `form:"service_id,omitempty" json:"service_id,omitempty" xml:"service_id,omitempty"`
-	// GroupsIO group ID
-	GroupID *int64 `form:"group_id,omitempty" json:"group_id,omitempty" xml:"group_id,omitempty"`
-	// Subgroup name
-	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
-	// Subgroup description
-	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
-	// Subgroup type
-	Type *string `form:"type,omitempty" json:"type,omitempty" xml:"type,omitempty"`
-	// Audience access setting
-	AudienceAccess *string `form:"audience_access,omitempty" json:"audience_access,omitempty" xml:"audience_access,omitempty"`
-	// Automatic membership sync direction between the committee and this mailing
-	// list. Only meaningful when committee_uid is set.
-	SyncMode *string `form:"sync_mode,omitempty" json:"sync_mode,omitempty" xml:"sync_mode,omitempty"`
-	// Committee member voting statuses that determine which members are synced to
-	// the mailing list (e.g. "Voting Rep", "Alternate Voting Rep"). Only
-	// meaningful when committee_uid is set and sync_mode is auto_c_to_ml; an empty
-	// list means no voting-status restriction.
-	CommitteeFilters []string `form:"committee_filters,omitempty" json:"committee_filters,omitempty" xml:"committee_filters,omitempty"`
-	// Committee member roles that determine which members are synced to the
-	// mailing list, in addition to committee_filters. Plain string match against
-	// the member's role; there is no fixed role taxonomy. Only meaningful when
-	// committee_uid is set and sync_mode is auto_c_to_ml; an empty list means no
-	// role restriction.
-	CommitteeRoleFilters []string `form:"committee_role_filters,omitempty" json:"committee_role_filters,omitempty" xml:"committee_role_filters,omitempty"`
-	// Creation timestamp
-	CreatedAt *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
-	// Last update timestamp
-	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
-}
+type GetGroupsioMailingListResponseBody GroupsioSubgroupResponseBody
 
 // UpdateGroupsioMailingListResponseBody is the type of the "mailing-list"
 // service "update-groupsio-mailing-list" endpoint HTTP response body.
@@ -593,36 +537,7 @@ type AddGroupsioMemberResponseBody struct {
 
 // GetGroupsioMemberResponseBody is the type of the "mailing-list" service
 // "get-groupsio-member" endpoint HTTP response body.
-type GetGroupsioMemberResponseBody struct {
-	// Member ID
-	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
-	// Member email address
-	Email *string `form:"email,omitempty" json:"email,omitempty" xml:"email,omitempty"`
-	// Member display name
-	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
-	// Member type
-	MemberType *string `form:"member_type,omitempty" json:"member_type,omitempty" xml:"member_type,omitempty"`
-	// Email delivery mode
-	DeliveryMode *string `form:"delivery_mode,omitempty" json:"delivery_mode,omitempty" xml:"delivery_mode,omitempty"`
-	// Moderation status
-	ModStatus *string `form:"mod_status,omitempty" json:"mod_status,omitempty" xml:"mod_status,omitempty"`
-	// Member status
-	Status *string `form:"status,omitempty" json:"status,omitempty" xml:"status,omitempty"`
-	// Member organization
-	Organization *string `form:"organization,omitempty" json:"organization,omitempty" xml:"organization,omitempty"`
-	// Member job title
-	JobTitle *string `form:"job_title,omitempty" json:"job_title,omitempty" xml:"job_title,omitempty"`
-	// Groups.io username
-	Username *string `form:"username,omitempty" json:"username,omitempty" xml:"username,omitempty"`
-	// Member role
-	Role *string `form:"role,omitempty" json:"role,omitempty" xml:"role,omitempty"`
-	// Voting status
-	VotingStatus *string `form:"voting_status,omitempty" json:"voting_status,omitempty" xml:"voting_status,omitempty"`
-	// Creation timestamp
-	CreatedAt *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
-	// Last update timestamp
-	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
-}
+type GetGroupsioMemberResponseBody GroupsioMemberResponseBody
 
 // UpdateGroupsioMemberResponseBody is the type of the "mailing-list" service
 // "update-groupsio-member" endpoint HTTP response body.
@@ -830,6 +745,14 @@ type UpdateGroupsioServiceNotFoundResponseBody struct {
 	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
 
+// UpdateGroupsioServicePreconditionFailedResponseBody is the type of the
+// "mailing-list" service "update-groupsio-service" endpoint HTTP response body
+// for the "PreconditionFailed" error.
+type UpdateGroupsioServicePreconditionFailedResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
 // UpdateGroupsioServiceServiceUnavailableResponseBody is the type of the
 // "mailing-list" service "update-groupsio-service" endpoint HTTP response body
 // for the "ServiceUnavailable" error.
@@ -1018,6 +941,14 @@ type UpdateGroupsioMailingListInternalServerErrorResponseBody struct {
 // "mailing-list" service "update-groupsio-mailing-list" endpoint HTTP response
 // body for the "NotFound" error.
 type UpdateGroupsioMailingListNotFoundResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// UpdateGroupsioMailingListPreconditionFailedResponseBody is the type of the
+// "mailing-list" service "update-groupsio-mailing-list" endpoint HTTP response
+// body for the "PreconditionFailed" error.
+type UpdateGroupsioMailingListPreconditionFailedResponseBody struct {
 	// Error message
 	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
@@ -1510,6 +1441,14 @@ type UpdateGroupsioMemberInternalServerErrorResponseBody struct {
 // service "update-groupsio-member" endpoint HTTP response body for the
 // "NotFound" error.
 type UpdateGroupsioMemberNotFoundResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// UpdateGroupsioMemberPreconditionFailedResponseBody is the type of the
+// "mailing-list" service "update-groupsio-member" endpoint HTTP response body
+// for the "PreconditionFailed" error.
+type UpdateGroupsioMemberPreconditionFailedResponseBody struct {
 	// Error message
 	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
@@ -2219,9 +2158,9 @@ func NewCreateGroupsioServiceServiceUnavailable(body *CreateGroupsioServiceServi
 	return v
 }
 
-// NewGetGroupsioServiceGroupsioServiceOK builds a "mailing-list" service
+// NewGetGroupsioServiceResultOK builds a "mailing-list" service
 // "get-groupsio-service" endpoint result from a HTTP "OK" response.
-func NewGetGroupsioServiceGroupsioServiceOK(body *GetGroupsioServiceResponseBody) *mailinglist.GroupsioService {
+func NewGetGroupsioServiceResultOK(body *GetGroupsioServiceResponseBody, etag *string) *mailinglist.GetGroupsioServiceResult {
 	v := &mailinglist.GroupsioService{
 		ID:         body.ID,
 		ProjectUID: body.ProjectUID,
@@ -2233,8 +2172,12 @@ func NewGetGroupsioServiceGroupsioServiceOK(body *GetGroupsioServiceResponseBody
 		CreatedAt:  body.CreatedAt,
 		UpdatedAt:  body.UpdatedAt,
 	}
+	res := &mailinglist.GetGroupsioServiceResult{
+		Service: v,
+	}
+	res.Etag = etag
 
-	return v
+	return res
 }
 
 // NewGetGroupsioServiceInternalServerError builds a mailing-list service
@@ -2309,6 +2252,16 @@ func NewUpdateGroupsioServiceInternalServerError(body *UpdateGroupsioServiceInte
 // update-groupsio-service endpoint NotFound error.
 func NewUpdateGroupsioServiceNotFound(body *UpdateGroupsioServiceNotFoundResponseBody) *mailinglist.NotFoundError {
 	v := &mailinglist.NotFoundError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewUpdateGroupsioServicePreconditionFailed builds a mailing-list service
+// update-groupsio-service endpoint PreconditionFailed error.
+func NewUpdateGroupsioServicePreconditionFailed(body *UpdateGroupsioServicePreconditionFailedResponseBody) *mailinglist.PreconditionFailedError {
+	v := &mailinglist.PreconditionFailedError{
 		Message: *body.Message,
 	}
 
@@ -2584,9 +2537,9 @@ func NewCreateGroupsioMailingListUnauthorized(body *CreateGroupsioMailingListUna
 	return v
 }
 
-// NewGetGroupsioMailingListGroupsioSubgroupOK builds a "mailing-list" service
+// NewGetGroupsioMailingListResultOK builds a "mailing-list" service
 // "get-groupsio-mailing-list" endpoint result from a HTTP "OK" response.
-func NewGetGroupsioMailingListGroupsioSubgroupOK(body *GetGroupsioMailingListResponseBody) *mailinglist.GroupsioSubgroup {
+func NewGetGroupsioMailingListResultOK(body *GetGroupsioMailingListResponseBody, etag *string) *mailinglist.GetGroupsioMailingListResult {
 	v := &mailinglist.GroupsioSubgroup{
 		ID:             body.ID,
 		ProjectUID:     body.ProjectUID,
@@ -2613,8 +2566,12 @@ func NewGetGroupsioMailingListGroupsioSubgroupOK(body *GetGroupsioMailingListRes
 			v.CommitteeRoleFilters[i] = val
 		}
 	}
+	res := &mailinglist.GetGroupsioMailingListResult{
+		Subgroup: v,
+	}
+	res.Etag = etag
 
-	return v
+	return res
 }
 
 // NewGetGroupsioMailingListInternalServerError builds a mailing-list service
@@ -2705,6 +2662,16 @@ func NewUpdateGroupsioMailingListInternalServerError(body *UpdateGroupsioMailing
 // update-groupsio-mailing-list endpoint NotFound error.
 func NewUpdateGroupsioMailingListNotFound(body *UpdateGroupsioMailingListNotFoundResponseBody) *mailinglist.NotFoundError {
 	v := &mailinglist.NotFoundError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewUpdateGroupsioMailingListPreconditionFailed builds a mailing-list service
+// update-groupsio-mailing-list endpoint PreconditionFailed error.
+func NewUpdateGroupsioMailingListPreconditionFailed(body *UpdateGroupsioMailingListPreconditionFailedResponseBody) *mailinglist.PreconditionFailedError {
+	v := &mailinglist.PreconditionFailedError{
 		Message: *body.Message,
 	}
 
@@ -3476,9 +3443,9 @@ func NewAddGroupsioMemberUnauthorized(body *AddGroupsioMemberUnauthorizedRespons
 	return v
 }
 
-// NewGetGroupsioMemberGroupsioMemberOK builds a "mailing-list" service
+// NewGetGroupsioMemberResultOK builds a "mailing-list" service
 // "get-groupsio-member" endpoint result from a HTTP "OK" response.
-func NewGetGroupsioMemberGroupsioMemberOK(body *GetGroupsioMemberResponseBody) *mailinglist.GroupsioMember {
+func NewGetGroupsioMemberResultOK(body *GetGroupsioMemberResponseBody, etag *string) *mailinglist.GetGroupsioMemberResult {
 	v := &mailinglist.GroupsioMember{
 		ID:           body.ID,
 		Email:        body.Email,
@@ -3495,8 +3462,12 @@ func NewGetGroupsioMemberGroupsioMemberOK(body *GetGroupsioMemberResponseBody) *
 		CreatedAt:    body.CreatedAt,
 		UpdatedAt:    body.UpdatedAt,
 	}
+	res := &mailinglist.GetGroupsioMemberResult{
+		Member: v,
+	}
+	res.Etag = etag
 
-	return v
+	return res
 }
 
 // NewGetGroupsioMemberInternalServerError builds a mailing-list service
@@ -3576,6 +3547,16 @@ func NewUpdateGroupsioMemberInternalServerError(body *UpdateGroupsioMemberIntern
 // update-groupsio-member endpoint NotFound error.
 func NewUpdateGroupsioMemberNotFound(body *UpdateGroupsioMemberNotFoundResponseBody) *mailinglist.NotFoundError {
 	v := &mailinglist.NotFoundError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewUpdateGroupsioMemberPreconditionFailed builds a mailing-list service
+// update-groupsio-member endpoint PreconditionFailed error.
+func NewUpdateGroupsioMemberPreconditionFailed(body *UpdateGroupsioMemberPreconditionFailedResponseBody) *mailinglist.PreconditionFailedError {
+	v := &mailinglist.PreconditionFailedError{
 		Message: *body.Message,
 	}
 
@@ -4307,6 +4288,16 @@ func ValidateUpdateGroupsioServiceNotFoundResponseBody(body *UpdateGroupsioServi
 	return
 }
 
+// ValidateUpdateGroupsioServicePreconditionFailedResponseBody runs the
+// validations defined on
+// update-groupsio-service_PreconditionFailed_response_body
+func ValidateUpdateGroupsioServicePreconditionFailedResponseBody(body *UpdateGroupsioServicePreconditionFailedResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
 // ValidateUpdateGroupsioServiceServiceUnavailableResponseBody runs the
 // validations defined on
 // update-groupsio-service_ServiceUnavailable_response_body
@@ -4532,6 +4523,16 @@ func ValidateUpdateGroupsioMailingListInternalServerErrorResponseBody(body *Upda
 // ValidateUpdateGroupsioMailingListNotFoundResponseBody runs the validations
 // defined on update-groupsio-mailing-list_NotFound_response_body
 func ValidateUpdateGroupsioMailingListNotFoundResponseBody(body *UpdateGroupsioMailingListNotFoundResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateUpdateGroupsioMailingListPreconditionFailedResponseBody runs the
+// validations defined on
+// update-groupsio-mailing-list_PreconditionFailed_response_body
+func ValidateUpdateGroupsioMailingListPreconditionFailedResponseBody(body *UpdateGroupsioMailingListPreconditionFailedResponseBody) (err error) {
 	if body.Message == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
 	}
@@ -5128,6 +5129,16 @@ func ValidateUpdateGroupsioMemberInternalServerErrorResponseBody(body *UpdateGro
 // ValidateUpdateGroupsioMemberNotFoundResponseBody runs the validations
 // defined on update-groupsio-member_NotFound_response_body
 func ValidateUpdateGroupsioMemberNotFoundResponseBody(body *UpdateGroupsioMemberNotFoundResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateUpdateGroupsioMemberPreconditionFailedResponseBody runs the
+// validations defined on
+// update-groupsio-member_PreconditionFailed_response_body
+func ValidateUpdateGroupsioMemberPreconditionFailedResponseBody(body *UpdateGroupsioMemberPreconditionFailedResponseBody) (err error) {
 	if body.Message == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
 	}

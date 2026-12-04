@@ -73,6 +73,13 @@ func (s *GrpsIOServiceSettings) GetLastReviewedAtTime() (*time.Time, error) {
 
 // GroupsIOService represents a GroupsIO service entity
 type GroupsIOService struct {
+	// ETag is the ETag response header of a GET from ITX: the resource's revision. It is transport
+	// metadata, not part of the resource.
+	ETag string `json:"-"`
+	// IfMatch is sent to ITX as the If-Match request header on an update: the update only applies if
+	// the resource is still at this revision. It is transport metadata, not part of the resource.
+	IfMatch string `json:"-"`
+
 	Type             string    `json:"type"`
 	UID              string    `json:"uid"`
 	Domain           string    `json:"domain"`

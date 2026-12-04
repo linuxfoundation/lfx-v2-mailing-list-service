@@ -149,13 +149,13 @@ func (c *Client) CreateGroupsioService(ctx context.Context, p *CreateGroupsioSer
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
-func (c *Client) GetGroupsioService(ctx context.Context, p *GetGroupsioServicePayload) (res *GroupsioService, err error) {
+func (c *Client) GetGroupsioService(ctx context.Context, p *GetGroupsioServicePayload) (res *GetGroupsioServiceResult, err error) {
 	var ires any
 	ires, err = c.GetGroupsioServiceEndpoint(ctx, p)
 	if err != nil {
 		return
 	}
-	return ires.(*GroupsioService), nil
+	return ires.(*GetGroupsioServiceResult), nil
 }
 
 // UpdateGroupsioService calls the "update-groupsio-service" endpoint of the
@@ -163,6 +163,7 @@ func (c *Client) GetGroupsioService(ctx context.Context, p *GetGroupsioServicePa
 // UpdateGroupsioService may return the following errors:
 //   - "BadRequest" (type *BadRequestError): Bad request
 //   - "NotFound" (type *NotFoundError): Service not found
+//   - "PreconditionFailed" (type *PreconditionFailedError): If-Match is stale: the resource changed since it was read
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
@@ -260,13 +261,13 @@ func (c *Client) CreateGroupsioMailingList(ctx context.Context, p *CreateGroupsi
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
-func (c *Client) GetGroupsioMailingList(ctx context.Context, p *GetGroupsioMailingListPayload) (res *GroupsioSubgroup, err error) {
+func (c *Client) GetGroupsioMailingList(ctx context.Context, p *GetGroupsioMailingListPayload) (res *GetGroupsioMailingListResult, err error) {
 	var ires any
 	ires, err = c.GetGroupsioMailingListEndpoint(ctx, p)
 	if err != nil {
 		return
 	}
-	return ires.(*GroupsioSubgroup), nil
+	return ires.(*GetGroupsioMailingListResult), nil
 }
 
 // UpdateGroupsioMailingList calls the "update-groupsio-mailing-list" endpoint
@@ -274,6 +275,7 @@ func (c *Client) GetGroupsioMailingList(ctx context.Context, p *GetGroupsioMaili
 // UpdateGroupsioMailingList may return the following errors:
 //   - "BadRequest" (type *BadRequestError): Bad request
 //   - "NotFound" (type *NotFoundError): Subgroup not found
+//   - "PreconditionFailed" (type *PreconditionFailedError): If-Match is stale: the resource changed since it was read
 //   - "Unauthorized" (type *UnauthorizedError): Caller lacks writer access to the linked committee
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
@@ -492,13 +494,13 @@ func (c *Client) AddGroupsioMember(ctx context.Context, p *AddGroupsioMemberPayl
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
-func (c *Client) GetGroupsioMember(ctx context.Context, p *GetGroupsioMemberPayload) (res *GroupsioMember, err error) {
+func (c *Client) GetGroupsioMember(ctx context.Context, p *GetGroupsioMemberPayload) (res *GetGroupsioMemberResult, err error) {
 	var ires any
 	ires, err = c.GetGroupsioMemberEndpoint(ctx, p)
 	if err != nil {
 		return
 	}
-	return ires.(*GroupsioMember), nil
+	return ires.(*GetGroupsioMemberResult), nil
 }
 
 // UpdateGroupsioMember calls the "update-groupsio-member" endpoint of the
@@ -506,6 +508,7 @@ func (c *Client) GetGroupsioMember(ctx context.Context, p *GetGroupsioMemberPayl
 // UpdateGroupsioMember may return the following errors:
 //   - "BadRequest" (type *BadRequestError): Bad request
 //   - "NotFound" (type *NotFoundError): Member not found
+//   - "PreconditionFailed" (type *PreconditionFailedError): If-Match is stale: the resource changed since it was read
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
