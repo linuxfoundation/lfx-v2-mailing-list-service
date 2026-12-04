@@ -95,11 +95,11 @@ type preparedSyncApply struct {
 	removeByNormalized map[string]model.SyncDiffRemove
 }
 
-// prepareSyncApply resolves mailingListID's linked committee and sync_mode, applies the
-// trusted-system-caller public-list remove restriction, checks expectedCommitteeUID against the
-// currently-linked committee, checks committee-writer access, validates approvedAdds/
-// approvedRemoves against the resolved direction, and builds the normalized-email maps ITX's
-// apply request needs. See ApplySyncDiff for why each of these checks exists.
+// prepareSyncApply resolves mailingListID's linked committee and sync_mode, checks
+// expectedCommitteeUID against the currently-linked committee, checks committee-writer access,
+// validates approvedAdds/approvedRemoves against the resolved direction, and builds the
+// normalized-email maps ITX's apply request needs. See ApplySyncDiff for why each of these checks
+// exists.
 func (o *SyncApplyOrchestrator) prepareSyncApply(
 	ctx context.Context,
 	mailingListID string,
@@ -116,15 +116,6 @@ func (o *SyncApplyOrchestrator) prepareSyncApply(
 		return nil, errs.NewValidation("mailing list is not linked to a committee")
 	}
 	committeeUID := ml.Committees[0].UID
-
-	if isTrustedSystemCaller(ctx) {
-		switch ml.AudienceAccess {
-		case model.AudienceAccessApprovalRequired, model.AudienceAccessInviteOnly:
-			// private: removes may proceed.
-		default:
-			approvedRemoves = nil
-		}
-	}
 
 	if expectedCommitteeUID != committeeUID {
 		return nil, errs.NewConflict("mailing list's linked committee no longer matches the sync-diff this apply was approved against; request a fresh diff and re-apply")
@@ -195,16 +186,8 @@ func (o *SyncApplyOrchestrator) prepareSyncApply(
 // sync-apply job applying approvedAdds (by email) and approvedRemoves (by member ID), and waits
 // for it to complete.
 //
-// Realtime auto-sync (RealtimeAutoSyncOrchestrator.TriggerAutoSync) only approves removes when
-// the mailing list is private at the time it computes the diff — removals must never
-// auto-propagate on a public list. That snapshot can go stale between TriggerAutoSync computing
-// approvedRemoves and this call actually submitting them (e.g. the list is made public in
-// between); prepareSyncApply re-enforces the same restriction against the mailing list's
-// configuration at submission time, so a stale approval can't still remove someone from a
-// now-public list. isTrustedSystemCaller(ctx) is true only for TriggerAutoSync's own background
-// calls (see withTrustedSystemCaller) — an HTTP caller's approvedRemoves come from a human
-// reviewing the diff via a manual Sync Now, which is deliberately allowed to remove regardless of
-// visibility.
+// approvedRemoves come from a human reviewing the diff via a manual Sync Now, so they are applied
+// regardless of the mailing list's visibility.
 //
 // The caller's approved adds/removes were vetted against the diff computed for
 // expectedCommitteeUID — if the list was relinked to a different committee between that diff
