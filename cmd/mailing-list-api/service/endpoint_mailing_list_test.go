@@ -380,20 +380,26 @@ func TestMailingListHandlersRejectCommitteeUIDThatIsNotAUUID(t *testing.T) {
 	require.Nil(t, writer.captured, "a rejected request must not reach the writer")
 }
 
-// Only the dashed 8-4-4-4-12 form is a UUID here, as in the generated check this replaced: the other forms
-// uuid.Parse accepts must not pass, and either letter case must.
+// The check accepts what the generated format check accepted: every form uuid.Parse reads (dashed, urn:, braces,
+// no dashes, either letter case) as long as the variant is RFC 4122. An empty or omitted value is allowed.
 func TestValidateCommitteeUID(t *testing.T) {
-	valid := []*string{nil, strp(""), strp(committeeOneUID), strp("7CAD5A8D-19D0-41A4-81A6-043453DAF9EE")}
+	valid := []*string{
+		nil,
+		strp(""),
+		strp(committeeOneUID),
+		strp("7CAD5A8D-19D0-41A4-81A6-043453DAF9EE"),
+		strp("urn:uuid:7cad5a8d-19d0-41a4-81a6-043453daf9ee"),
+		strp("{7cad5a8d-19d0-41a4-81a6-043453daf9ee}"),
+		strp("7cad5a8d19d041a481a6043453daf9ee"),
+	}
 	for _, uid := range valid {
 		require.NoError(t, validateCommitteeUID(uid))
 	}
 
 	invalid := []string{
 		"not-a-uuid",
-		"urn:uuid:7cad5a8d-19d0-41a4-81a6-043453daf9ee",
-		"{7cad5a8d-19d0-41a4-81a6-043453daf9ee}",
-		"7cad5a8d19d041a481a6043453daf9ee",
 		" 7cad5a8d-19d0-41a4-81a6-043453daf9ee",
+		"7cad5a8d-19d0-41a4-c1a6-043453daf9ee", // Microsoft variant, not RFC 4122
 	}
 	for _, uid := range invalid {
 		require.Error(t, validateCommitteeUID(strp(uid)), uid)

@@ -105,7 +105,10 @@ Only two things can be cleared through this service:
 - `committee_uid`: send `""` to unlink the mailing list from its committee. Omitting it keeps the linked committee. A non-empty value must be a UUID.
 - `committee_filters` and `committee_role_filters`: send `[]` to clear them.
 
-An empty value for any other field is dropped before the request reaches ITX, so it is the same as omitting the field and the stored value is kept. That covers the mailing-list fields (`name`, `description`, `type`, `audience_access`, `sync_mode`) and the member fields (`name`, `delivery_mode`, `member_type`, `mod_status`, `organization`, `job_title`).
+For every other field, send the field only to change it:
+
+- An empty value for an unconstrained string field is dropped before the request reaches ITX, so it is the same as omitting the field and the stored value is kept. That covers the mailing-list fields `name`, `description`, `type` and `audience_access`, and the member fields `name`, `organization` and `job_title`.
+- An empty value for an enum or UUID field is rejected with `400`, so omit the field to keep the stored value. That covers `sync_mode`, `project_uid`, and the member fields `delivery_mode`, `member_type` and `mod_status`.
 
 Keeping the stored value of an omitted field depends on ITX. ITX does so for subgroups and members once its keep-stored-values change is deployed. Before that, ITX writes some omitted fields as empty (a subgroup's title, committee, writers and auditors; a member's user ID, member type, name and delivery mode). The service update has no writable body fields.
 

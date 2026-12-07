@@ -45,6 +45,8 @@ type stubMLWriter struct {
 	createErr  error
 	updateErr  error
 	deleteErr  error
+	// lastUpdate records the request passed to UpdateMailingList.
+	lastUpdate *model.GroupsIOMailingList
 	// onUpdate, when set, is invoked during UpdateMailingList — used to simulate a concurrent
 	// write landing in the window between the orchestrator's pre-mutation snapshot and this
 	// call returning.
@@ -59,6 +61,7 @@ func (w *stubMLWriter) CreateMailingList(_ context.Context, ml *model.GroupsIOMa
 }
 
 func (w *stubMLWriter) UpdateMailingList(_ context.Context, _ string, ml *model.GroupsIOMailingList) (*model.GroupsIOMailingList, error) {
+	w.lastUpdate = ml
 	if w.onUpdate != nil {
 		w.onUpdate()
 	}
@@ -351,7 +354,8 @@ func TestUpdateMailingList_CommitteeRemovedOnUpdate_PublishesFalseOldNoNew(t *te
 }
 
 // An update that sends an explicit empty committee_uid (a committee block with an empty UID) unlinks the
-// committee like one that sends no committee at all, and passes validation and ID mapping untouched.
+// committee and passes validation and ID mapping untouched. An update that leaves the committee out does not
+// unlink it: ITX keeps the stored committee when the request omits it.
 func TestUpdateMailingList_ExplicitEmptyCommitteeUID_UnlinksAndPublishesFalseOld(t *testing.T) {
 	spy := &spyInternalPublisher{}
 	reader := &stubMLReader{ml: mlWith("old-committee")}
@@ -360,6 +364,10 @@ func TestUpdateMailingList_ExplicitEmptyCommitteeUID_UnlinksAndPublishesFalseOld
 
 	_, err := o.UpdateMailingList(context.Background(), "ml-1", &model.GroupsIOMailingList{Committees: []model.Committee{{UID: ""}}})
 	require.NoError(t, err)
+
+	require.NotNil(t, writer.lastUpdate)
+	require.Len(t, writer.lastUpdate.Committees, 1, "the empty committee block must reach the writer")
+	assert.Empty(t, writer.lastUpdate.Committees[0].UID)
 
 	require.Len(t, spy.calls, 1)
 	evt := spy.calls[0].message.(*model.CommitteeMailingListChangedEvent)
