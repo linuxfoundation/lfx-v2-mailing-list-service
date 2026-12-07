@@ -32,7 +32,7 @@ Base URL (local): `http://localhost:8080`
 | `GET` | `/groupsio/mailing-lists` | JWT | List mailing lists, filtered by `?project_uid=<uuid>` and/or `?committee_uid=<uuid>` |
 | `POST` | `/groupsio/mailing-lists` | JWT | Create a mailing list |
 | `GET` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Get a mailing list by ID; returns an `ETag` header |
-| `PUT` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Update a mailing list; optional `If-Match` (`412` if stale) |
+| `PUT` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Update a mailing list; omitted fields keep their stored value, `committee_uid: ""` unlinks the committee; optional `If-Match` (`412` if stale) |
 | `DELETE` | `/groupsio/mailing-lists/{subgroup_id}` | JWT | Delete a mailing list |
 | `GET` | `/groupsio/mailing-lists/count?project_uid=<uuid>` | JWT | Get mailing list count for a project |
 | `GET` | `/groupsio/mailing-lists/{subgroup_id}/member_count` | JWT | Get member count for a mailing list |
@@ -95,6 +95,22 @@ This service reads the header through its generated decoders, which treat an emp
 ITX reserves the revision before Groups.io is changed (and before a committee event is published), so of two updates based on the same revision only one proceeds and the other returns `412` without changing anything. A revision moves by more than one per update, so always read the resource again for its new `ETag`. If a step after the reservation fails, the revision has still gone up and the next update with the old `ETag` returns `412`; read the resource again and retry.
 
 A revision changes when a client-visible field changes. Subscriber-count changes and routine Groups.io syncs that rewrite values already stored do not change it, so they do not invalidate an `ETag` a client holds.
+
+## Update semantics (omitted fields)
+
+An update that leaves a field out keeps the value stored for it.
+
+Only two things can be cleared through this service:
+
+- `committee_uid`: send `""` to unlink the mailing list from its committee. Omitting it keeps the linked committee. A non-empty value must be a UUID.
+- `committee_filters` and `committee_role_filters`: send `[]` to clear them.
+
+For every other field, send the field only to change it:
+
+- An empty value for an unconstrained string field is dropped before the request reaches ITX, so it is the same as omitting the field and the stored value is kept. That covers the mailing-list fields `name`, `description`, `type` and `audience_access`, and the member fields `name`, `organization` and `job_title`.
+- An empty value for an enum or UUID field is rejected with `400`, so omit the field to keep the stored value. That covers `sync_mode`, `project_uid`, and the member fields `delivery_mode`, `member_type` and `mod_status`.
+
+Keeping the stored value of an omitted field depends on ITX. ITX does so for subgroups and members once its keep-stored-values change is deployed. Before that, ITX writes some omitted fields as empty (a subgroup's title, committee, writers and auditors; a member's user ID, member type, name and delivery mode). The service update has no writable body fields.
 
 ## Examples
 
@@ -234,6 +250,14 @@ curl -X PUT -H "Authorization: Bearer $TOKEN" \
   -H "If-Match: 7" \
   -H "Content-Type: application/json" \
   -d '{"description":"Updated description"}' \
+  "$BASE/groupsio/mailing-lists/<subgroup-id>"
+```
+
+**Unlink a mailing list from its committee:**
+```bash
+curl -X PUT -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"committee_uid":""}' \
   "$BASE/groupsio/mailing-lists/<subgroup-id>"
 ```
 

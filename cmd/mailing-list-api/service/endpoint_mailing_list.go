@@ -6,9 +6,11 @@ package service
 import (
 	"context"
 
+	"github.com/google/uuid"
 	mailinglist "github.com/linuxfoundation/lfx-v2-mailing-list-service/gen/mailing_list"
 	"github.com/linuxfoundation/lfx-v2-mailing-list-service/internal/domain/model"
 	"github.com/linuxfoundation/lfx-v2-mailing-list-service/pkg/converter"
+	errs "github.com/linuxfoundation/lfx-v2-mailing-list-service/pkg/errors"
 )
 
 // ---- GroupsIO Mailing List endpoints ----
@@ -26,6 +28,9 @@ func (s *mailingListAPI) ListGroupsioMailingLists(ctx context.Context, p *mailin
 }
 
 func (s *mailingListAPI) CreateGroupsioMailingList(ctx context.Context, p *mailinglist.CreateGroupsioMailingListPayload) (*mailinglist.GroupsioSubgroup, error) {
+	if err := validateCommitteeUID(p.CommitteeUID); err != nil {
+		return nil, mapDomainError(err)
+	}
 	ml := &model.GroupsIOMailingList{
 		ProjectUID:     converter.StringVal(p.ProjectUID),
 		ServiceUID:     converter.StringVal(p.ServiceID),
@@ -67,7 +72,12 @@ func (s *mailingListAPI) UpdateGroupsioMailingList(ctx context.Context, p *maili
 		Type:           converter.StringVal(p.Type),
 		AudienceAccess: converter.StringVal(p.AudienceAccess),
 	}
-	if committeeUID, syncMode := converter.StringVal(p.CommitteeUID), converter.StringVal(p.SyncMode); committeeUID != "" || syncMode != "" || p.CommitteeFilters != nil || p.CommitteeRoleFilters != nil {
+	// An empty committee_uid is a request to unlink the committee, so it builds the committee block like any
+	// other value the caller sent; a committee_uid the request leaves out does not.
+	if err := validateCommitteeUID(p.CommitteeUID); err != nil {
+		return nil, mapDomainError(err)
+	}
+	if committeeUID, syncMode := converter.StringVal(p.CommitteeUID), converter.StringVal(p.SyncMode); p.CommitteeUID != nil || syncMode != "" || p.CommitteeFilters != nil || p.CommitteeRoleFilters != nil {
 		ml.Committees = []model.Committee{{
 			UID:                   committeeUID,
 			SyncMode:              syncMode,
@@ -162,4 +172,17 @@ func (s *mailingListAPI) GetGroupsioMailingListSyncApplyStatus(ctx context.Conte
 		return nil, mapDomainError(err)
 	}
 	return convertSyncApplyJobStatus(status), nil
+}
+
+// validateCommitteeUID rejects a committee_uid that is neither empty nor an RFC 4122 UUID, the same values the
+// generated format check accepted. The generated code does not check it any more, because an update accepts an
+// empty committee_uid to unlink the committee.
+func validateCommitteeUID(committeeUID *string) error {
+	if committeeUID == nil || *committeeUID == "" {
+		return nil
+	}
+	if u, err := uuid.Parse(*committeeUID); err != nil || u.Variant() != uuid.RFC4122 {
+		return errs.NewValidation("committee_uid must be a UUID or an empty string")
+	}
+	return nil
 }

@@ -442,7 +442,11 @@ func (s *ProxyConvertersSuite) TestToWireSubgroupRequest() {
 		s.Run(tt.name, func() {
 			got := toWireSubgroupRequest(tt.input)
 			s.Require().NotNil(got)
-			s.Equal(tt.expectCommitteeID, got.CommitteeID)
+			committeeID := ""
+			if got.CommitteeID != nil {
+				committeeID = *got.CommitteeID
+			}
+			s.Equal(tt.expectCommitteeID, committeeID)
 			s.Equal(tt.expectProjectID, got.ProjectID)
 			s.Equal(tt.expectParentID, got.ParentID)
 			s.Equal(tt.expectName, got.Name)
@@ -454,6 +458,22 @@ func (s *ProxyConvertersSuite) TestToWireSubgroupRequest() {
 			s.Equal(tt.expectCommitteeRoleFltrs, got.CommitteeRoleFilters)
 		})
 	}
+}
+
+// A request without a committee block must leave the linked committee alone, and a block with an empty UID
+// must send "committee":"" so ITX unlinks it: the two differ only in whether the key is on the wire.
+func (s *ProxyConvertersSuite) TestToWireSubgroupRequestCommitteeUnlink() {
+	omitted, err := json.Marshal(toWireSubgroupRequest(&model.GroupsIOMailingList{GroupName: "My List"}))
+	s.Require().NoError(err)
+	s.NotContains(string(omitted), `"committee"`)
+
+	unlinked, err := json.Marshal(toWireSubgroupRequest(&model.GroupsIOMailingList{Committees: []model.Committee{{UID: ""}}}))
+	s.Require().NoError(err)
+	s.Contains(string(unlinked), `"committee":""`)
+
+	linked, err := json.Marshal(toWireSubgroupRequest(&model.GroupsIOMailingList{Committees: []model.Committee{{UID: "c-1"}}}))
+	s.Require().NoError(err)
+	s.Contains(string(linked), `"committee":"c-1"`)
 }
 
 func (s *ProxyConvertersSuite) TestFromWireArtifactUser() {

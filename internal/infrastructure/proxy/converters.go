@@ -88,7 +88,8 @@ func toWireSubgroupRequest(ml *model.GroupsIOMailingList) *subgroupRequestWire {
 		AudienceAccess: ml.AudienceAccess,
 	}
 	if len(ml.Committees) > 0 {
-		req.CommitteeID = ml.Committees[0].UID
+		committeeID := ml.Committees[0].UID
+		req.CommitteeID = &committeeID
 		req.SyncMode = ml.Committees[0].SyncMode
 		// Preserve nil (field not touched) vs. non-nil-empty (explicitly cleared) through
 		// to the wire: see the omitempty note on subgroupRequestWire.

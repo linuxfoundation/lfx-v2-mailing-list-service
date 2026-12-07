@@ -490,7 +490,7 @@ func mailingListUsage() {
 	fmt.Fprintln(os.Stderr, `    list-groupsio-mailing-lists: List GroupsIO subgroups, optionally filtered by project UID and/or committee UID`)
 	fmt.Fprintln(os.Stderr, `    create-groupsio-mailing-list: Create a GroupsIO subgroup`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-mailing-list: Get a GroupsIO subgroup by ID. The ETag response header carries the resource's revision for use as If-Match on update`)
-	fmt.Fprintln(os.Stderr, `    update-groupsio-mailing-list: Update a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
+	fmt.Fprintln(os.Stderr, `    update-groupsio-mailing-list: Update a GroupsIO subgroup. A field the request leaves out keeps its stored value. Only committee_uid (an empty string unlinks the committee) and the committee filter lists (an empty list clears them) can be cleared. An empty value for an unconstrained string field is treated as omitted, and an empty value for an enum or UUID field is rejected with a 400, so omit those fields to keep their stored value. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
 	fmt.Fprintln(os.Stderr, `    delete-groupsio-mailing-list: Delete a GroupsIO subgroup`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-mailing-list-count: Get count of GroupsIO subgroups for a project`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-mailing-list-member-count: Get count of members in a GroupsIO subgroup`)
@@ -760,7 +760,7 @@ func mailingListUpdateGroupsioMailingListUsage() {
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Update a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
+	fmt.Fprintln(os.Stderr, `Update a GroupsIO subgroup. A field the request leaves out keeps its stored value. Only committee_uid (an empty string unlinks the committee) and the committee filter lists (an empty list clears them) can be cleared. An empty value for an unconstrained string field is treated as omitted, and an empty value for an enum or UUID field is rejected with a 400, so omit those fields to keep their stored value. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)

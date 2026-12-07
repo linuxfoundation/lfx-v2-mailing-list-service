@@ -53,6 +53,9 @@ type subgroupWire struct {
 
 // subgroupRequestWire represents a create/update request for a GroupsIO subgroup.
 //
+// CommitteeID, CommitteeFilters and CommitteeRoleFilters are pointers: a nil CommitteeID leaves the linked
+// committee unchanged, while a pointer to "" sends "committee":"" and unlinks it.
+//
 // CommitteeFilters and CommitteeRoleFilters are pointers, not plain slices: a nil pointer
 // omits the key (field not touched by this request), while a non-nil pointer to an empty
 // slice still serializes as "[]" (explicitly clearing a previously-set restriction). A plain
@@ -60,7 +63,7 @@ type subgroupWire struct {
 // non-nil empty slice the same as nil.
 type subgroupRequestWire struct {
 	ProjectID            string    `json:"project_id,omitempty"`             // v1 SFID
-	CommitteeID          string    `json:"committee,omitempty"`              // v1 UUID
+	CommitteeID          *string   `json:"committee,omitempty"`              // v1 UUID; a pointer to "" unlinks the committee
 	SyncMode             string    `json:"sync_mode,omitempty"`              // auto_c_to_ml, auto_ml_to_c, or manual
 	CommitteeFilters     *[]string `json:"committee_filters,omitempty"`      // allowed voting statuses, if the committee link is filtered
 	CommitteeRoleFilters *[]string `json:"committee_role_filters,omitempty"` // allowed committee roles, if the committee link is role-filtered

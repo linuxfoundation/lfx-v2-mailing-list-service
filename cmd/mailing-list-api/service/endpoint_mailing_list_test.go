@@ -208,6 +208,12 @@ func TestGetGroupsioMailingListSyncApplyStatus_Error(t *testing.T) {
 	require.Error(t, err)
 }
 
+// Committee UIDs the update and create handlers accept: the handlers check that a committee_uid is a UUID.
+const (
+	committeeOneUID = "7cad5a8d-19d0-41a4-81a6-043453daf9ee"
+	committeeTwoUID = "0e2b5c1a-6d3f-4f7e-9a41-2b8c7d9e1f00"
+)
+
 // fakeMailingListWriter is a test double for port.GroupsIOMailingListWriter that
 // captures the domain model it was called with.
 type fakeMailingListWriter struct {
@@ -233,7 +239,7 @@ func TestCreateGroupsioMailingListCommitteeFilters(t *testing.T) {
 	s := &mailingListAPI{mailingListWriter: writer}
 
 	payload := &mailinglist.CreateGroupsioMailingListPayload{
-		CommitteeUID:         strp("c-1"),
+		CommitteeUID:         strp(committeeOneUID),
 		SyncMode:             strp("auto_c_to_ml"),
 		CommitteeFilters:     []string{"Voting Rep", "Alternate Voting Rep"},
 		CommitteeRoleFilters: []string{"chair"},
@@ -244,7 +250,7 @@ func TestCreateGroupsioMailingListCommitteeFilters(t *testing.T) {
 	require.NotNil(t, writer.captured)
 
 	require.Len(t, writer.captured.Committees, 1)
-	require.Equal(t, "c-1", writer.captured.Committees[0].UID)
+	require.Equal(t, committeeOneUID, writer.captured.Committees[0].UID)
 	require.Equal(t, "auto_c_to_ml", writer.captured.Committees[0].SyncMode)
 	require.Equal(t, []string{"Voting Rep", "Alternate Voting Rep"}, writer.captured.Committees[0].AllowedVotingStatuses)
 	require.Equal(t, []string{"chair"}, writer.captured.Committees[0].CommitteeRoleFilters)
@@ -318,7 +324,7 @@ func TestUpdateGroupsioMailingListCommitteeFilters(t *testing.T) {
 
 	payload := &mailinglist.UpdateGroupsioMailingListPayload{
 		SubgroupID:           "ml-1",
-		CommitteeUID:         strp("c-2"),
+		CommitteeUID:         strp(committeeTwoUID),
 		CommitteeFilters:     []string{"Voting Rep"},
 		CommitteeRoleFilters: []string{"secretary"},
 	}
@@ -326,7 +332,76 @@ func TestUpdateGroupsioMailingListCommitteeFilters(t *testing.T) {
 	_, err := s.UpdateGroupsioMailingList(context.Background(), payload)
 	require.NoError(t, err)
 	require.Len(t, writer.captured.Committees, 1)
-	require.Equal(t, "c-2", writer.captured.Committees[0].UID)
+	require.Equal(t, committeeTwoUID, writer.captured.Committees[0].UID)
 	require.Equal(t, []string{"Voting Rep"}, writer.captured.Committees[0].AllowedVotingStatuses)
 	require.Equal(t, []string{"secretary"}, writer.captured.Committees[0].CommitteeRoleFilters)
+}
+
+// An empty committee_uid on an update is a request to unlink the committee, so it must reach the
+// writer as a committee block with an empty UID; a committee_uid the request leaves out must not.
+func TestUpdateGroupsioMailingListEmptyCommitteeUIDUnlinksCommittee(t *testing.T) {
+	writer := &fakeMailingListWriter{}
+	s := &mailingListAPI{mailingListWriter: writer}
+
+	_, err := s.UpdateGroupsioMailingList(context.Background(), &mailinglist.UpdateGroupsioMailingListPayload{
+		SubgroupID:   "ml-1",
+		CommitteeUID: strp(""),
+	})
+	require.NoError(t, err)
+	require.Len(t, writer.captured.Committees, 1)
+	require.Equal(t, "", writer.captured.Committees[0].UID)
+}
+
+func TestUpdateGroupsioMailingListOmittedCommitteeUIDLeavesCommitteesEmpty(t *testing.T) {
+	writer := &fakeMailingListWriter{}
+	s := &mailingListAPI{mailingListWriter: writer}
+
+	_, err := s.UpdateGroupsioMailingList(context.Background(), &mailinglist.UpdateGroupsioMailingListPayload{SubgroupID: "ml-1"})
+	require.NoError(t, err)
+	require.Empty(t, writer.captured.Committees)
+}
+
+// The generated code no longer checks the UUID format of committee_uid, so the handlers must.
+func TestMailingListHandlersRejectCommitteeUIDThatIsNotAUUID(t *testing.T) {
+	writer := &fakeMailingListWriter{}
+	s := &mailingListAPI{mailingListWriter: writer}
+
+	_, err := s.UpdateGroupsioMailingList(context.Background(), &mailinglist.UpdateGroupsioMailingListPayload{
+		SubgroupID:   "ml-1",
+		CommitteeUID: strp("not-a-uuid"),
+	})
+	var badRequest *mailinglist.BadRequestError
+	require.ErrorAs(t, err, &badRequest)
+
+	_, err = s.CreateGroupsioMailingList(context.Background(), &mailinglist.CreateGroupsioMailingListPayload{
+		CommitteeUID: strp("not-a-uuid"),
+	})
+	require.ErrorAs(t, err, &badRequest)
+	require.Nil(t, writer.captured, "a rejected request must not reach the writer")
+}
+
+// The check accepts what the generated format check accepted: every form uuid.Parse reads (dashed, urn:, braces,
+// no dashes, either letter case) as long as the variant is RFC 4122. An empty or omitted value is allowed.
+func TestValidateCommitteeUID(t *testing.T) {
+	valid := []*string{
+		nil,
+		strp(""),
+		strp(committeeOneUID),
+		strp("7CAD5A8D-19D0-41A4-81A6-043453DAF9EE"),
+		strp("urn:uuid:7cad5a8d-19d0-41a4-81a6-043453daf9ee"),
+		strp("{7cad5a8d-19d0-41a4-81a6-043453daf9ee}"),
+		strp("7cad5a8d19d041a481a6043453daf9ee"),
+	}
+	for _, uid := range valid {
+		require.NoError(t, validateCommitteeUID(uid))
+	}
+
+	invalid := []string{
+		"not-a-uuid",
+		" 7cad5a8d-19d0-41a4-81a6-043453daf9ee",
+		"7cad5a8d-19d0-41a4-c1a6-043453daf9ee", // Microsoft variant, not RFC 4122
+	}
+	for _, uid := range invalid {
+		require.Error(t, validateCommitteeUID(strp(uid)), uid)
+	}
 }

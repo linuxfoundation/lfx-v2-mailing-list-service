@@ -173,8 +173,9 @@ var GroupsioSubgroupRequestType = dsl.Type("groupsio-subgroup-request", func() {
 		dsl.Format(dsl.FormatUUID)
 		dsl.Example("7cad5a8d-19d0-41a4-81a6-043453daf9ee")
 	})
-	dsl.Attribute("committee_uid", dsl.String, "LFX v2 committee UID", func() {
-		dsl.Format(dsl.FormatUUID)
+	// The UUID format is checked in the service, not by the generated code: an update accepts an empty
+	// committee_uid to unlink the committee, which the generated format check would reject.
+	dsl.Attribute("committee_uid", dsl.String, "LFX v2 committee UID. On an update, an empty string unlinks the committee and omitting it keeps the linked committee.", func() {
 		dsl.Example("7cad5a8d-19d0-41a4-81a6-043453daf9ee")
 	})
 	dsl.Attribute("service_id", dsl.String, "Parent GroupsIO service ID")
