@@ -324,7 +324,7 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("update-groupsio-mailing-list", func() {
-		dsl.Description("Update a GroupsIO subgroup. A field the request leaves out keeps its stored value, and a field it sends is used as sent. To unlink the committee, send committee_uid as an empty string. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read")
+		dsl.Description("Update a GroupsIO subgroup. A field the request leaves out keeps its stored value. Only committee_uid (an empty string unlinks the committee) and the committee filter lists (an empty list clears them) can be cleared; an empty value for any other field is treated as omitted. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()

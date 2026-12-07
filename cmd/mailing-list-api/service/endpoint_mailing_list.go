@@ -5,8 +5,8 @@ package service
 
 import (
 	"context"
+	"regexp"
 
-	"github.com/google/uuid"
 	mailinglist "github.com/linuxfoundation/lfx-v2-mailing-list-service/gen/mailing_list"
 	"github.com/linuxfoundation/lfx-v2-mailing-list-service/internal/domain/model"
 	"github.com/linuxfoundation/lfx-v2-mailing-list-service/pkg/converter"
@@ -174,13 +174,18 @@ func (s *mailingListAPI) GetGroupsioMailingListSyncApplyStatus(ctx context.Conte
 	return convertSyncApplyJobStatus(status), nil
 }
 
+// committeeUIDPattern is the dashed 8-4-4-4-12 UUID form the generated code checked before an update could
+// carry an empty committee_uid. uuid.Parse accepts more (a urn: prefix, braces, no dashes), which would
+// reach the ID translator instead of failing validation.
+var committeeUIDPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
 // validateCommitteeUID rejects a committee_uid that is neither empty nor a UUID. The generated code does not
 // check its format, because an update accepts an empty committee_uid to unlink the committee.
 func validateCommitteeUID(committeeUID *string) error {
 	if committeeUID == nil || *committeeUID == "" {
 		return nil
 	}
-	if _, err := uuid.Parse(*committeeUID); err != nil {
+	if !committeeUIDPattern.MatchString(*committeeUID) {
 		return errs.NewValidation("committee_uid must be a UUID or an empty string")
 	}
 	return nil

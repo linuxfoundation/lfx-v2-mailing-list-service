@@ -98,13 +98,16 @@ A revision changes when a client-visible field changes. Subscriber-count changes
 
 ## Update semantics (omitted fields)
 
-An update that leaves a field out keeps the value stored for it. A field the update sends is used as sent, so a client clears a field by sending it empty (`""`, or `[]` for a list) where the field can be empty.
+An update that leaves a field out keeps the value stored for it.
 
-To unlink a mailing list from its committee, send `committee_uid` as an empty string. Omitting `committee_uid` keeps the linked committee. `committee_uid` must otherwise be a UUID.
+Only two things can be cleared through this service:
 
-This depends on ITX keeping the stored value of an omitted field. ITX does so for subgroups and members once its keep-stored-values change is deployed; before that, ITX writes some omitted fields as empty (a subgroup's title, committee, writers and auditors; a member's user ID, member type, name and delivery mode). The service update has no writable body fields.
+- `committee_uid`: send `""` to unlink the mailing list from its committee. Omitting it keeps the linked committee. A non-empty value must be a UUID.
+- `committee_filters` and `committee_role_filters`: send `[]` to clear them.
 
-ITX ignores an empty `description`, `subject_tag`, `organization` or `job_title`, so those four cannot be cleared by sending them empty.
+An empty value for any other field is dropped before the request reaches ITX, so it is the same as omitting the field and the stored value is kept. That covers the mailing-list fields (`name`, `description`, `type`, `audience_access`, `sync_mode`) and the member fields (`name`, `delivery_mode`, `member_type`, `mod_status`, `organization`, `job_title`).
+
+Keeping the stored value of an omitted field depends on ITX. ITX does so for subgroups and members once its keep-stored-values change is deployed. Before that, ITX writes some omitted fields as empty (a subgroup's title, committee, writers and auditors; a member's user ID, member type, name and delivery mode). The service update has no writable body fields.
 
 ## Examples
 

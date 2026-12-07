@@ -45,10 +45,11 @@ type Service interface {
 	// resource's revision for use as If-Match on update
 	GetGroupsioMailingList(context.Context, *GetGroupsioMailingListPayload) (res *GetGroupsioMailingListResult, err error)
 	// Update a GroupsIO subgroup. A field the request leaves out keeps its stored
-	// value, and a field it sends is used as sent. To unlink the committee, send
-	// committee_uid as an empty string. An optional If-Match header (the ETag from
-	// a GET) makes the update fail with 412 if the resource changed since it was
-	// read
+	// value. Only committee_uid (an empty string unlinks the committee) and the
+	// committee filter lists (an empty list clears them) can be cleared; an empty
+	// value for any other field is treated as omitted. An optional If-Match header
+	// (the ETag from a GET) makes the update fail with 412 if the resource changed
+	// since it was read
 	UpdateGroupsioMailingList(context.Context, *UpdateGroupsioMailingListPayload) (res *GroupsioSubgroup, err error)
 	// Delete a GroupsIO subgroup
 	DeleteGroupsioMailingList(context.Context, *DeleteGroupsioMailingListPayload) (err error)

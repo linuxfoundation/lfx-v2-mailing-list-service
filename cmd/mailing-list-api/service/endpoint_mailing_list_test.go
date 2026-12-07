@@ -379,3 +379,23 @@ func TestMailingListHandlersRejectCommitteeUIDThatIsNotAUUID(t *testing.T) {
 	require.ErrorAs(t, err, &badRequest)
 	require.Nil(t, writer.captured, "a rejected request must not reach the writer")
 }
+
+// Only the dashed 8-4-4-4-12 form is a UUID here, as in the generated check this replaced: the other forms
+// uuid.Parse accepts must not pass, and either letter case must.
+func TestValidateCommitteeUID(t *testing.T) {
+	valid := []*string{nil, strp(""), strp(committeeOneUID), strp("7CAD5A8D-19D0-41A4-81A6-043453DAF9EE")}
+	for _, uid := range valid {
+		require.NoError(t, validateCommitteeUID(uid))
+	}
+
+	invalid := []string{
+		"not-a-uuid",
+		"urn:uuid:7cad5a8d-19d0-41a4-81a6-043453daf9ee",
+		"{7cad5a8d-19d0-41a4-81a6-043453daf9ee}",
+		"7cad5a8d19d041a481a6043453daf9ee",
+		" 7cad5a8d-19d0-41a4-81a6-043453daf9ee",
+	}
+	for _, uid := range invalid {
+		require.Error(t, validateCommitteeUID(strp(uid)), uid)
+	}
+}
