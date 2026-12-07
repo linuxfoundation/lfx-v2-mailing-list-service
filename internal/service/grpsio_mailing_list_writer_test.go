@@ -350,6 +350,23 @@ func TestUpdateMailingList_CommitteeRemovedOnUpdate_PublishesFalseOldNoNew(t *te
 	assert.False(t, evt.HasMailingList)
 }
 
+// An update that sends an explicit empty committee_uid (a committee block with an empty UID) unlinks the
+// committee like one that sends no committee at all, and passes validation and ID mapping untouched.
+func TestUpdateMailingList_ExplicitEmptyCommitteeUID_UnlinksAndPublishesFalseOld(t *testing.T) {
+	spy := &spyInternalPublisher{}
+	reader := &stubMLReader{ml: mlWith("old-committee")}
+	writer := &stubMLWriter{updateResp: &model.GroupsIOMailingList{}}
+	o := newTestOrchestrator(writer, reader, spy)
+
+	_, err := o.UpdateMailingList(context.Background(), "ml-1", &model.GroupsIOMailingList{Committees: []model.Committee{{UID: ""}}})
+	require.NoError(t, err)
+
+	require.Len(t, spy.calls, 1)
+	evt := spy.calls[0].message.(*model.CommitteeMailingListChangedEvent)
+	assert.Equal(t, "old-committee", evt.CommitteeUID)
+	assert.False(t, evt.HasMailingList)
+}
+
 func TestUpdateMailingList_CommitteeAddedOnUpdate_PublishesTrueNew(t *testing.T) {
 	spy := &spyInternalPublisher{}
 	reader := &stubMLReader{ml: &model.GroupsIOMailingList{}} // no old committee

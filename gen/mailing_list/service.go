@@ -44,8 +44,11 @@ type Service interface {
 	// Get a GroupsIO subgroup by ID. The ETag response header carries the
 	// resource's revision for use as If-Match on update
 	GetGroupsioMailingList(context.Context, *GetGroupsioMailingListPayload) (res *GetGroupsioMailingListResult, err error)
-	// Update a GroupsIO subgroup. An optional If-Match header (the ETag from a
-	// GET) makes the update fail with 412 if the resource changed since it was read
+	// Update a GroupsIO subgroup. A field the request leaves out keeps its stored
+	// value, and a field it sends is used as sent. To unlink the committee, send
+	// committee_uid as an empty string. An optional If-Match header (the ETag from
+	// a GET) makes the update fail with 412 if the resource changed since it was
+	// read
 	UpdateGroupsioMailingList(context.Context, *UpdateGroupsioMailingListPayload) (res *GroupsioSubgroup, err error)
 	// Delete a GroupsIO subgroup
 	DeleteGroupsioMailingList(context.Context, *DeleteGroupsioMailingListPayload) (err error)
@@ -181,7 +184,8 @@ type CreateGroupsioMailingListPayload struct {
 	BearerToken *string
 	// LFX v2 project UID
 	ProjectUID *string
-	// LFX v2 committee UID
+	// LFX v2 committee UID. On an update, an empty string unlinks the committee
+	// and omitting it keeps the linked committee.
 	CommitteeUID *string
 	// Parent GroupsIO service ID
 	ServiceID *string
@@ -858,7 +862,8 @@ type UpdateGroupsioMailingListPayload struct {
 	IfMatch *string
 	// LFX v2 project UID
 	ProjectUID *string
-	// LFX v2 committee UID
+	// LFX v2 committee UID. On an update, an empty string unlinks the committee
+	// and omitting it keeps the linked committee.
 	CommitteeUID *string
 	// Parent GroupsIO service ID
 	ServiceID *string

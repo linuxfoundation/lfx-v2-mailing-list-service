@@ -204,7 +204,7 @@ paths:
             tags:
                 - mailing-list
             summary: update-groupsio-mailing-list mailing-list
-            description: Update a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read
+            description: Update a GroupsIO subgroup. A field the request leaves out keeps its stored value, and a field it sends is used as sent. To unlink the committee, send committee_uid as an empty string. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read
             operationId: mailing-list#update-groupsio-mailing-list
             parameters:
                 - name: subgroup_id
@@ -3169,9 +3169,8 @@ definitions:
                     - chair
             committee_uid:
                 type: string
-                description: LFX v2 committee UID
+                description: LFX v2 committee UID. On an update, an empty string unlinks the committee and omitting it keeps the linked committee.
                 example: 7cad5a8d-19d0-41a4-81a6-043453daf9ee
-                format: uuid
             description:
                 type: string
                 description: Subgroup description
@@ -3386,9 +3385,8 @@ definitions:
                     - chair
             committee_uid:
                 type: string
-                description: LFX v2 committee UID
+                description: LFX v2 committee UID. On an update, an empty string unlinks the committee and omitting it keeps the linked committee.
                 example: 7cad5a8d-19d0-41a4-81a6-043453daf9ee
-                format: uuid
             description:
                 type: string
                 description: Subgroup description
