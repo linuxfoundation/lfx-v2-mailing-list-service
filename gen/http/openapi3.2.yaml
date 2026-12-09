@@ -558,6 +558,14 @@ paths:
             responses:
                 "204":
                     description: No Content response.
+                "400":
+                    description: 'BadRequest: Bad request'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BadRequestError'
+                            example:
+                                message: The request was invalid.
                 "404":
                     description: 'NotFound: Artifact not found'
                     content:

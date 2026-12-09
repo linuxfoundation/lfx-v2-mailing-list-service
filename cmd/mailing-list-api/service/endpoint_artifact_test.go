@@ -101,6 +101,15 @@ func TestDeleteGroupsioArtifact(t *testing.T) {
 		var notFound *mailinglist.NotFoundError
 		require.ErrorAs(t, err, &notFound)
 	})
+
+	t.Run("an invalid id is a BadRequestError", func(t *testing.T) {
+		api := &mailingListAPI{artifactWriter: &fakeArtifactWriter{err: errs.NewValidation("invalid artifact id")}}
+
+		err := api.DeleteGroupsioArtifact(callerContext(), &mailinglist.DeleteGroupsioArtifactPayload{SubgroupID: "12", ArtifactID: ".."})
+
+		var badRequest *mailinglist.BadRequestError
+		require.ErrorAs(t, err, &badRequest)
+	})
 }
 
 func TestCallerAsArtifactUser(t *testing.T) {

@@ -618,6 +618,7 @@ func (c *Client) UpdateGroupsioArtifact(ctx context.Context, p *UpdateGroupsioAr
 // DeleteGroupsioArtifact calls the "delete-groupsio-artifact" endpoint of the
 // "mailing-list" service.
 // DeleteGroupsioArtifact may return the following errors:
+//   - "BadRequest" (type *BadRequestError): Bad request
 //   - "NotFound" (type *NotFoundError): Artifact not found
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable

@@ -1683,6 +1683,14 @@ type UpdateGroupsioArtifactServiceUnavailableResponseBody struct {
 	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
 
+// DeleteGroupsioArtifactBadRequestResponseBody is the type of the
+// "mailing-list" service "delete-groupsio-artifact" endpoint HTTP response
+// body for the "BadRequest" error.
+type DeleteGroupsioArtifactBadRequestResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
 // DeleteGroupsioArtifactInternalServerErrorResponseBody is the type of the
 // "mailing-list" service "delete-groupsio-artifact" endpoint HTTP response
 // body for the "InternalServerError" error.
@@ -4003,6 +4011,16 @@ func NewUpdateGroupsioArtifactServiceUnavailable(body *UpdateGroupsioArtifactSer
 	return v
 }
 
+// NewDeleteGroupsioArtifactBadRequest builds a mailing-list service
+// delete-groupsio-artifact endpoint BadRequest error.
+func NewDeleteGroupsioArtifactBadRequest(body *DeleteGroupsioArtifactBadRequestResponseBody) *mailinglist.BadRequestError {
+	v := &mailinglist.BadRequestError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
 // NewDeleteGroupsioArtifactInternalServerError builds a mailing-list service
 // delete-groupsio-artifact endpoint InternalServerError error.
 func NewDeleteGroupsioArtifactInternalServerError(body *DeleteGroupsioArtifactInternalServerErrorResponseBody) *mailinglist.InternalServerError {
@@ -5579,6 +5597,15 @@ func ValidateUpdateGroupsioArtifactNotFoundResponseBody(body *UpdateGroupsioArti
 // validations defined on
 // update-groupsio-artifact_ServiceUnavailable_response_body
 func ValidateUpdateGroupsioArtifactServiceUnavailableResponseBody(body *UpdateGroupsioArtifactServiceUnavailableResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateDeleteGroupsioArtifactBadRequestResponseBody runs the validations
+// defined on delete-groupsio-artifact_BadRequest_response_body
+func ValidateDeleteGroupsioArtifactBadRequestResponseBody(body *DeleteGroupsioArtifactBadRequestResponseBody) (err error) {
 	if body.Message == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
 	}

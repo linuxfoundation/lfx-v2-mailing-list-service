@@ -4669,6 +4669,7 @@ func EncodeDeleteGroupsioArtifactRequest(encoder func(*http.Request) goahttp.Enc
 // returned by the mailing-list delete-groupsio-artifact endpoint. restoreBody
 // controls whether the response body should be restored after having been read.
 // DecodeDeleteGroupsioArtifactResponse may return the following errors:
+//   - "BadRequest" (type *mailinglist.BadRequestError): http.StatusBadRequest
 //   - "InternalServerError" (type *mailinglist.InternalServerError): http.StatusInternalServerError
 //   - "NotFound" (type *mailinglist.NotFoundError): http.StatusNotFound
 //   - "ServiceUnavailable" (type *mailinglist.ServiceUnavailableError): http.StatusServiceUnavailable
@@ -4690,6 +4691,20 @@ func DecodeDeleteGroupsioArtifactResponse(decoder func(*http.Response) goahttp.D
 		switch resp.StatusCode {
 		case http.StatusNoContent:
 			return nil, nil
+		case http.StatusBadRequest:
+			var (
+				body DeleteGroupsioArtifactBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			err = ValidateDeleteGroupsioArtifactBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			return nil, NewDeleteGroupsioArtifactBadRequest(&body)
 		case http.StatusInternalServerError:
 			var (
 				body DeleteGroupsioArtifactInternalServerErrorResponseBody

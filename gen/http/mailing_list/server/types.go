@@ -1685,6 +1685,14 @@ type UpdateGroupsioArtifactServiceUnavailableResponseBody struct {
 	Message string `form:"message" json:"message" xml:"message"`
 }
 
+// DeleteGroupsioArtifactBadRequestResponseBody is the type of the
+// "mailing-list" service "delete-groupsio-artifact" endpoint HTTP response
+// body for the "BadRequest" error.
+type DeleteGroupsioArtifactBadRequestResponseBody struct {
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
 // DeleteGroupsioArtifactInternalServerErrorResponseBody is the type of the
 // "mailing-list" service "delete-groupsio-artifact" endpoint HTTP response
 // body for the "InternalServerError" error.
@@ -3767,6 +3775,16 @@ func NewUpdateGroupsioArtifactNotFoundResponseBody(res *mailinglist.NotFoundErro
 // the "mailing-list" service.
 func NewUpdateGroupsioArtifactServiceUnavailableResponseBody(res *mailinglist.ServiceUnavailableError) *UpdateGroupsioArtifactServiceUnavailableResponseBody {
 	body := &UpdateGroupsioArtifactServiceUnavailableResponseBody{
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewDeleteGroupsioArtifactBadRequestResponseBody builds the HTTP response
+// body from the result of the "delete-groupsio-artifact" endpoint of the
+// "mailing-list" service.
+func NewDeleteGroupsioArtifactBadRequestResponseBody(res *mailinglist.BadRequestError) *DeleteGroupsioArtifactBadRequestResponseBody {
+	body := &DeleteGroupsioArtifactBadRequestResponseBody{
 		Message: res.Message,
 	}
 	return body
