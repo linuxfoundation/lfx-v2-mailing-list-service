@@ -30,15 +30,18 @@ type Service interface {
 	// Update a GroupsIO service. An optional If-Match header (the ETag from a GET)
 	// makes the update fail with 412 if the resource changed since it was read.
 	// Update semantics: although this is a PUT, it is not a full replacement. Only
-	// the fields the request supplies are sent to ITX; a field that is omitted (or
-	// sent empty) is left out of the ITX request rather than sent as a zero value,
-	// so no field can be cleared through this endpoint. No Required field is
-	// declared beyond service_id, and the server rejects no field. If-Match:
-	// optional; a stale value returns 412 Precondition Failed, a missing or empty
-	// value applies the update unconditionally (no 428), and the value is
-	// forwarded to ITX without format validation. This deviates from the platform
-	// policy (PUT is full replacement, If-Match required with 428), which this
-	// endpoint does not yet follow. Policy:
+	// the fields the request supplies are sent to ITX; an omitted field, and an
+	// empty value for an unconstrained string field (domain, prefix, status), is
+	// left out of the ITX request rather than sent as a zero value, so those
+	// fields cannot be cleared through this endpoint. Constrained fields are
+	// validated when present, so an empty value is rejected with 400: type must be
+	// one of v2_primary, v2_formation, v2_shared, and project_uid must be a UUID.
+	// No field other than service_id is required. If-Match: optional; a stale
+	// value returns 412 Precondition Failed, a missing or empty value applies the
+	// update unconditionally (no 428), and the value is forwarded to ITX without
+	// format validation. This deviates from the platform policy (PUT is full
+	// replacement, If-Match required with 428), which this endpoint does not yet
+	// follow. Policy:
 	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 	UpdateGroupsioService(context.Context, *UpdateGroupsioServicePayload) (res *GroupsioService, err error)
 	// Delete a GroupsIO service
@@ -64,9 +67,16 @@ type Service interface {
 	// GET) makes the update fail with 412 if the resource changed since it was
 	// read. Update semantics: although this is a PUT, it is a partial merge, not a
 	// full replacement, as described above: omitted fields keep their stored
-	// value. The server rejects an empty enum or UUID value with 400 and does not
-	// let a client clear any other field. If-Match: optional; a stale value
-	// returns 412 Precondition Failed, a missing or empty value applies the update
+	// value. Committee fields depend on each other: committee_filters and
+	// committee_role_filters (even as empty lists) and sync_mode are rejected with
+	// 400 unless the same request also sends committee_uid, even if the list
+	// already has a committee; and a non-empty committee_uid requires service_id
+	// in the same request. When a non-empty committee_uid and service_id are sent,
+	// the server sets the project from the service and sends that to ITX as
+	// project_id, replacing any project_uid in the request, which is not rejected.
+	// The server rejects an empty enum or UUID value with 400 and does not let a
+	// client clear any other field. If-Match: optional; a stale value returns 412
+	// Precondition Failed, a missing or empty value applies the update
 	// unconditionally (no 428), and the value is forwarded to ITX without format
 	// validation. This deviates from the platform policy (a merge should be a
 	// PATCH; If-Match required with 428), which this endpoint does not yet follow.
@@ -110,16 +120,20 @@ type Service interface {
 	// Update a member of a GroupsIO subgroup. An optional If-Match header (the
 	// ETag from a GET) makes the update fail with 412 if the resource changed
 	// since it was read. Update semantics: although this is a PUT, it is not a
-	// full replacement. Only the fields the request supplies are sent to ITX; a
-	// field that is omitted (or sent empty) is left out of the ITX request rather
-	// than sent as a zero value, so no field can be cleared through this endpoint.
-	// No Required field is declared beyond subgroup_id and member_id, and the
-	// server rejects no field. If-Match: optional; a stale value returns 412
-	// Precondition Failed, a missing or empty value applies the update
-	// unconditionally (no 428), and the value is forwarded to ITX without format
-	// validation. This deviates from the platform policy (PUT is full replacement,
-	// If-Match required with 428), which this endpoint does not yet follow.
-	// Policy:
+	// full replacement. Only the fields the request supplies are sent to ITX; an
+	// omitted field, and an empty value for an unconstrained string field (name,
+	// organization, job_title), is left out of the ITX request rather than sent as
+	// a zero value, so those fields cannot be cleared through this endpoint.
+	// Constrained fields are validated when present, so an empty or invalid value
+	// is rejected with 400: email must be a valid email address, member_type must
+	// be direct, mod_status must be one of none, moderator, owner, and
+	// delivery_mode must be one of the supported email_delivery_* modes. No field
+	// other than subgroup_id and member_id is required. If-Match: optional; a
+	// stale value returns 412 Precondition Failed, a missing or empty value
+	// applies the update unconditionally (no 428), and the value is forwarded to
+	// ITX without format validation. This deviates from the platform policy (PUT
+	// is full replacement, If-Match required with 428), which this endpoint does
+	// not yet follow. Policy:
 	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 	UpdateGroupsioMember(context.Context, *UpdateGroupsioMemberPayload) (res *GroupsioMember, err error)
 	// Delete a member from a GroupsIO subgroup

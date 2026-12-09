@@ -42,9 +42,9 @@ This applies to method changes, path changes, new endpoints, and deleted endpoin
 The platform policy for `PUT`, `PATCH`, and `ETag`/`If-Match` is at
 https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 
-A new or changed PUT or PATCH must state full-replace or merge in its Goa description and declare its If-Match behavior (412 for a stale value, 428 for a missing one on v2-owned resources).
+A new or changed PUT or PATCH must state in its Goa description whether it is a full replace, a merge, or a targeted action (and describe a targeted action's actual effects), and must declare its If-Match behavior. New endpoints on v2-owned resources use 412 for a stale value and 428 for a missing one; an existing endpoint states the status codes it returns today (this service forwards an optional If-Match to ITX and has no 428).
 
-What this repo returns today: the three GroupsIO `PUT` endpoints (service, mailing list, member) forward only the fields the request supplies to ITX (merge-like, not full replacement) and take an optional `If-Match`: a stale value returns 412, a missing value applies the update unconditionally (no 428). Their descriptions say so.
+What this repo returns today: the three GroupsIO `PUT` endpoints (service, mailing list, member) forward only the fields the request supplies to ITX (merge-like, not full replacement; constrained fields such as enums, UUIDs and emails are still validated and an empty value is rejected with 400, and a subgroup PUT with committee_uid and service_id sets project_id from the service, replacing any project_uid sent) and take an optional `If-Match`: a stale value returns 412, a missing value applies the update unconditionally (no 428). Their descriptions say so.
 
 ### Indexer Contract Documentation
 
