@@ -646,6 +646,47 @@ func (c *itx) GetArtifactDownloadURL(ctx context.Context, subgroupID string, art
 	return wire.URL, nil
 }
 
+// ---- GroupsIOArtifactWriter implementation ----
+
+// UpdateArtifactName sets the display name of an artifact. ITX changes only its own copy: the filename
+// and link URL, which mirror Groups.io, are untouched.
+func (c *itx) UpdateArtifactName(ctx context.Context, subgroupID string, artifactID string, name string, modifiedBy *model.ArtifactUser) (*model.GroupsIOArtifact, error) {
+	bodyBytes, err := json.Marshal(&artifactNameRequestWire{Name: name, LastModifiedBy: toWireArtifactUser(modifiedBy)})
+	if err != nil {
+		return nil, errs.NewUnexpected("failed to marshal request", err)
+	}
+	u, err := c.buildURL("v2", "groupsio_subgroup", subgroupID, "artifacts", artifactID)
+	if err != nil {
+		return nil, errs.NewUnexpected("failed to build URL", err)
+	}
+	resp, err := c.httpClient.Request(ctx, http.MethodPut, u, bytes.NewReader(bodyBytes), writeHeaders(""))
+	if err != nil {
+		return nil, c.handleRequestError(err)
+	}
+	var wire artifactWire
+	if err := json.Unmarshal(resp.Body, &wire); err != nil {
+		return nil, errs.NewUnexpected("failed to parse response", err)
+	}
+	return fromWireArtifact(&wire), nil
+}
+
+// DeleteArtifact soft deletes an artifact in ITX. The record is kept with deleted_at and deleted_by.
+func (c *itx) DeleteArtifact(ctx context.Context, subgroupID string, artifactID string, deletedBy *model.ArtifactUser) error {
+	bodyBytes, err := json.Marshal(&artifactDeleteRequestWire{DeletedBy: toWireArtifactUser(deletedBy)})
+	if err != nil {
+		return errs.NewUnexpected("failed to marshal request", err)
+	}
+	u, err := c.buildURL("v2", "groupsio_subgroup", subgroupID, "artifacts", artifactID)
+	if err != nil {
+		return errs.NewUnexpected("failed to build URL", err)
+	}
+	_, err = c.httpClient.Request(ctx, http.MethodDelete, u, bytes.NewReader(bodyBytes), writeHeaders(""))
+	if err != nil {
+		return c.handleRequestError(err)
+	}
+	return nil
+}
+
 // NewProxy creates a new ITX proxy client with OAuth2 M2M authentication using private key.
 func NewProxy(ctx context.Context, config Config) (port.GroupsIOReaderWriter, error) {
 

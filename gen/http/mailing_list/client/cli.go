@@ -1061,3 +1061,63 @@ func BuildGetGroupsioArtifactDownloadPayload(mailingListGetGroupsioArtifactDownl
 
 	return v, nil
 }
+
+// BuildUpdateGroupsioArtifactPayload builds the payload for the mailing-list
+// update-groupsio-artifact endpoint from CLI flags.
+func BuildUpdateGroupsioArtifactPayload(mailingListUpdateGroupsioArtifactBody string, mailingListUpdateGroupsioArtifactSubgroupID string, mailingListUpdateGroupsioArtifactArtifactID string, mailingListUpdateGroupsioArtifactBearerToken string) (*mailinglist.UpdateGroupsioArtifactPayload, error) {
+	var err error
+	var body UpdateGroupsioArtifactRequestBody
+	{
+		err = json.Unmarshal([]byte(mailingListUpdateGroupsioArtifactBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"name\": \"Aliquid pariatur dolorum sit.\"\n   }'")
+		}
+	}
+	var subgroupID string
+	{
+		subgroupID = mailingListUpdateGroupsioArtifactSubgroupID
+	}
+	var artifactID string
+	{
+		artifactID = mailingListUpdateGroupsioArtifactArtifactID
+	}
+	var bearerToken *string
+	{
+		if mailingListUpdateGroupsioArtifactBearerToken != "" {
+			bearerToken = &mailingListUpdateGroupsioArtifactBearerToken
+		}
+	}
+	v := &mailinglist.UpdateGroupsioArtifactPayload{
+		Name: body.Name,
+	}
+	v.SubgroupID = subgroupID
+	v.ArtifactID = artifactID
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildDeleteGroupsioArtifactPayload builds the payload for the mailing-list
+// delete-groupsio-artifact endpoint from CLI flags.
+func BuildDeleteGroupsioArtifactPayload(mailingListDeleteGroupsioArtifactSubgroupID string, mailingListDeleteGroupsioArtifactArtifactID string, mailingListDeleteGroupsioArtifactBearerToken string) (*mailinglist.DeleteGroupsioArtifactPayload, error) {
+	var subgroupID string
+	{
+		subgroupID = mailingListDeleteGroupsioArtifactSubgroupID
+	}
+	var artifactID string
+	{
+		artifactID = mailingListDeleteGroupsioArtifactArtifactID
+	}
+	var bearerToken *string
+	{
+		if mailingListDeleteGroupsioArtifactBearerToken != "" {
+			bearerToken = &mailingListDeleteGroupsioArtifactBearerToken
+		}
+	}
+	v := &mailinglist.DeleteGroupsioArtifactPayload{}
+	v.SubgroupID = subgroupID
+	v.ArtifactID = artifactID
+	v.BearerToken = bearerToken
+
+	return v, nil
+}

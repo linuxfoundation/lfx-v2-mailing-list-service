@@ -48,6 +48,8 @@ type Endpoints struct {
 	CheckGroupsioSubscriber               goa.Endpoint
 	GetGroupsioArtifact                   goa.Endpoint
 	GetGroupsioArtifactDownload           goa.Endpoint
+	UpdateGroupsioArtifact                goa.Endpoint
+	DeleteGroupsioArtifact                goa.Endpoint
 }
 
 // NewEndpoints wraps the methods of the "mailing-list" service with endpoints.
@@ -86,6 +88,8 @@ func NewEndpoints(s Service) *Endpoints {
 		CheckGroupsioSubscriber:               NewCheckGroupsioSubscriberEndpoint(s, a.JWTAuth),
 		GetGroupsioArtifact:                   NewGetGroupsioArtifactEndpoint(s, a.JWTAuth),
 		GetGroupsioArtifactDownload:           NewGetGroupsioArtifactDownloadEndpoint(s, a.JWTAuth),
+		UpdateGroupsioArtifact:                NewUpdateGroupsioArtifactEndpoint(s, a.JWTAuth),
+		DeleteGroupsioArtifact:                NewDeleteGroupsioArtifactEndpoint(s, a.JWTAuth),
 	}
 }
 
@@ -122,6 +126,8 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 	e.CheckGroupsioSubscriber = m(e.CheckGroupsioSubscriber)
 	e.GetGroupsioArtifact = m(e.GetGroupsioArtifact)
 	e.GetGroupsioArtifactDownload = m(e.GetGroupsioArtifactDownload)
+	e.UpdateGroupsioArtifact = m(e.UpdateGroupsioArtifact)
+	e.DeleteGroupsioArtifact = m(e.DeleteGroupsioArtifact)
 }
 
 // NewLivezEndpoint returns an endpoint function that calls the method "livez"
@@ -811,5 +817,51 @@ func NewGetGroupsioArtifactDownloadEndpoint(s Service, authJWTFn security.AuthJW
 			return nil, err
 		}
 		return s.GetGroupsioArtifactDownload(ctx, p)
+	}
+}
+
+// NewUpdateGroupsioArtifactEndpoint returns an endpoint function that calls
+// the method "update-groupsio-artifact" of service "mailing-list".
+func NewUpdateGroupsioArtifactEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UpdateGroupsioArtifactPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		return s.UpdateGroupsioArtifact(ctx, p)
+	}
+}
+
+// NewDeleteGroupsioArtifactEndpoint returns an endpoint function that calls
+// the method "delete-groupsio-artifact" of service "mailing-list".
+func NewDeleteGroupsioArtifactEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*DeleteGroupsioArtifactPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		return nil, s.DeleteGroupsioArtifact(ctx, p)
 	}
 }

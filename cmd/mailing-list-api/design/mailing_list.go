@@ -876,6 +876,60 @@ var _ = dsl.Service("mailing-list", func() {
 		})
 	})
 
+	dsl.Method("update-groupsio-artifact", func() {
+		dsl.Description("Set the display name of a GroupsIO subgroup artifact. Only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io")
+		dsl.Security(JWTAuth)
+		dsl.Payload(func() {
+			BearerTokenAttribute()
+			dsl.Attribute("subgroup_id", dsl.String, "Subgroup ID (GroupsIO group ID)")
+			dsl.Attribute("artifact_id", dsl.String, "Artifact UUID")
+			dsl.Attribute("name", dsl.String, "Display name (at most 255 characters)")
+			dsl.Required("subgroup_id", "artifact_id", "name")
+			dsl.Token("bearer_token", dsl.String)
+		})
+		dsl.Result(GroupsioArtifactType)
+		dsl.Error("BadRequest", BadRequestError, "Bad request")
+		dsl.Error("NotFound", NotFoundError, "Artifact not found or deleted")
+		dsl.Error("InternalServerError", InternalServerError, "Internal server error")
+		dsl.Error("ServiceUnavailable", ServiceUnavailableError, "Service unavailable")
+		dsl.HTTP(func() {
+			dsl.PUT("/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}")
+			dsl.Param("subgroup_id")
+			dsl.Param("artifact_id")
+			dsl.Header("bearer_token:Authorization")
+			dsl.Response(dsl.StatusOK)
+			dsl.Response("BadRequest", dsl.StatusBadRequest)
+			dsl.Response("NotFound", dsl.StatusNotFound)
+			dsl.Response("InternalServerError", dsl.StatusInternalServerError)
+			dsl.Response("ServiceUnavailable", dsl.StatusServiceUnavailable)
+		})
+	})
+
+	dsl.Method("delete-groupsio-artifact", func() {
+		dsl.Description("Soft delete a GroupsIO subgroup artifact. The artifact is kept with deleted_at and deleted_by and stays indexed, but is hidden from the app; the message it came from is not changed in Groups.io. Deleting an artifact that is already deleted succeeds")
+		dsl.Security(JWTAuth)
+		dsl.Payload(func() {
+			BearerTokenAttribute()
+			dsl.Attribute("subgroup_id", dsl.String, "Subgroup ID (GroupsIO group ID)")
+			dsl.Attribute("artifact_id", dsl.String, "Artifact UUID")
+			dsl.Required("subgroup_id", "artifact_id")
+			dsl.Token("bearer_token", dsl.String)
+		})
+		dsl.Error("NotFound", NotFoundError, "Artifact not found")
+		dsl.Error("InternalServerError", InternalServerError, "Internal server error")
+		dsl.Error("ServiceUnavailable", ServiceUnavailableError, "Service unavailable")
+		dsl.HTTP(func() {
+			dsl.DELETE("/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}")
+			dsl.Param("subgroup_id")
+			dsl.Param("artifact_id")
+			dsl.Header("bearer_token:Authorization")
+			dsl.Response(dsl.StatusNoContent)
+			dsl.Response("NotFound", dsl.StatusNotFound)
+			dsl.Response("InternalServerError", dsl.StatusInternalServerError)
+			dsl.Response("ServiceUnavailable", dsl.StatusServiceUnavailable)
+		})
+	})
+
 	// Serve OpenAPI spec files under the /_groupsio/ prefix to match the httproute and ruleset.
 	dsl.Files("/_groupsio/openapi.json", "gen/http/openapi.json", func() {
 		dsl.Meta("swagger:generate", "false")

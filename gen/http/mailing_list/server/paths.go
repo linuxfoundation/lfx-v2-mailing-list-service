@@ -166,3 +166,13 @@ func GetGroupsioArtifactMailingListPath(subgroupID string, artifactID string) st
 func GetGroupsioArtifactDownloadMailingListPath(subgroupID string, artifactID string) string {
 	return fmt.Sprintf("/groupsio/mailing-lists/%v/artifacts/%v/download", subgroupID, artifactID)
 }
+
+// UpdateGroupsioArtifactMailingListPath returns the URL path to the mailing-list service update-groupsio-artifact HTTP endpoint.
+func UpdateGroupsioArtifactMailingListPath(subgroupID string, artifactID string) string {
+	return fmt.Sprintf("/groupsio/mailing-lists/%v/artifacts/%v", subgroupID, artifactID)
+}
+
+// DeleteGroupsioArtifactMailingListPath returns the URL path to the mailing-list service delete-groupsio-artifact HTTP endpoint.
+func DeleteGroupsioArtifactMailingListPath(subgroupID string, artifactID string) string {
+	return fmt.Sprintf("/groupsio/mailing-lists/%v/artifacts/%v", subgroupID, artifactID)
+}

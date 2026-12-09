@@ -164,3 +164,100 @@ func TestITXUpdateSendsIfMatch(t *testing.T) {
 		})
 	}
 }
+
+// artifactRequest is what the fake ITX saw for an artifact write.
+type artifactRequest struct {
+	method string
+	path   string
+	body   string
+}
+
+func serveArtifactWrite(t *testing.T, status int, response string) (*itx, *artifactRequest) {
+	t.Helper()
+	seen := &artifactRequest{}
+	client := newMailingListTestProxy(t, func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		seen.method, seen.path, seen.body = r.Method, r.URL.Path, string(body)
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(response))
+	})
+	return client, seen
+}
+
+func TestITXUpdateArtifactName(t *testing.T) {
+	ctx := context.Background()
+	caller := &model.ArtifactUser{Username: "writer", Email: "writer@example.org"}
+
+	t.Run("puts the name and the caller, and returns the artifact", func(t *testing.T) {
+		client, seen := serveArtifactWrite(t, http.StatusOK, `{"artifact_id":"art-1","group_id":12,"name":"Agenda","filename":"minutes.pdf"}`)
+
+		got, err := client.UpdateArtifactName(ctx, "12", "art-1", "Agenda", caller)
+
+		require.NoError(t, err)
+		assert.Equal(t, http.MethodPut, seen.method)
+		assert.Equal(t, "/v2/groupsio_subgroup/12/artifacts/art-1", seen.path)
+		assert.JSONEq(t, `{"name":"Agenda","last_modified_by":{"username":"writer","email":"writer@example.org"}}`, seen.body)
+		assert.Equal(t, "Agenda", got.Name)
+		assert.Equal(t, "minutes.pdf", got.Filename)
+	})
+
+	t.Run("leaves the caller out when it is unknown", func(t *testing.T) {
+		client, seen := serveArtifactWrite(t, http.StatusOK, `{"artifact_id":"art-1"}`)
+
+		_, err := client.UpdateArtifactName(ctx, "12", "art-1", "Agenda", nil)
+
+		require.NoError(t, err)
+		assert.JSONEq(t, `{"name":"Agenda"}`, seen.body)
+	})
+
+	t.Run("a missing or deleted artifact is NotFound", func(t *testing.T) {
+		client, _ := serveArtifactWrite(t, http.StatusNotFound, `{"code":"404","message":"artifact not found"}`)
+
+		_, err := client.UpdateArtifactName(ctx, "12", "art-1", "Agenda", caller)
+
+		var notFound errs.NotFound
+		require.ErrorAs(t, err, &notFound)
+	})
+
+	t.Run("an invalid name is a Validation error", func(t *testing.T) {
+		client, _ := serveArtifactWrite(t, http.StatusBadRequest, `{"code":"400","message":"name must not be blank"}`)
+
+		_, err := client.UpdateArtifactName(ctx, "12", "art-1", " ", caller)
+
+		var validation errs.Validation
+		require.ErrorAs(t, err, &validation)
+		assert.Contains(t, validation.Error(), "name must not be blank")
+	})
+}
+
+func TestITXDeleteArtifact(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("deletes with the caller in the body", func(t *testing.T) {
+		client, seen := serveArtifactWrite(t, http.StatusNoContent, ``)
+
+		err := client.DeleteArtifact(ctx, "12", "art-1", &model.ArtifactUser{Username: "writer"})
+
+		require.NoError(t, err)
+		assert.Equal(t, http.MethodDelete, seen.method)
+		assert.Equal(t, "/v2/groupsio_subgroup/12/artifacts/art-1", seen.path)
+		assert.JSONEq(t, `{"deleted_by":{"username":"writer"}}`, seen.body)
+	})
+
+	t.Run("sends an empty object when the caller is unknown", func(t *testing.T) {
+		client, seen := serveArtifactWrite(t, http.StatusNoContent, ``)
+
+		require.NoError(t, client.DeleteArtifact(ctx, "12", "art-1", nil))
+
+		assert.JSONEq(t, `{}`, seen.body)
+	})
+
+	t.Run("a missing artifact is NotFound", func(t *testing.T) {
+		client, _ := serveArtifactWrite(t, http.StatusNotFound, `{"code":"404","message":"artifact not found"}`)
+
+		err := client.DeleteArtifact(ctx, "12", "art-1", nil)
+
+		var notFound errs.NotFound
+		require.ErrorAs(t, err, &notFound)
+	})
+}

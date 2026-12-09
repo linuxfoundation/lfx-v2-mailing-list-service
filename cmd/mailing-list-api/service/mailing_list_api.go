@@ -29,6 +29,7 @@ type mailingListAPI struct {
 	memberReader      port.GroupsIOMailingListMemberReader
 	memberWriter      port.GroupsIOMailingListMemberWriter
 	artifactReader    port.GroupsIOArtifactReader
+	artifactWriter    port.GroupsIOArtifactWriter
 	accessChecker     port.AccessChecker
 	syncDiffComputer  port.SyncDiffComputer
 	syncApplier       port.SyncApplier
@@ -45,6 +46,7 @@ func NewMailingListAPI(
 	memberReader port.GroupsIOMailingListMemberReader,
 	memberWriter port.GroupsIOMailingListMemberWriter,
 	artifactReader port.GroupsIOArtifactReader,
+	artifactWriter port.GroupsIOArtifactWriter,
 	accessChecker port.AccessChecker,
 	syncDiffComputer port.SyncDiffComputer,
 	syncApplier port.SyncApplier,
@@ -59,6 +61,7 @@ func NewMailingListAPI(
 		memberReader:      memberReader,
 		memberWriter:      memberWriter,
 		artifactReader:    artifactReader,
+		artifactWriter:    artifactWriter,
 		accessChecker:     accessChecker,
 		syncDiffComputer:  syncDiffComputer,
 		syncApplier:       syncApplier,

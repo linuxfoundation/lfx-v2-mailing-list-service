@@ -171,6 +171,9 @@ func run() int {
 	artifactReaderOrchestrator := orchestrator.NewGroupsIOArtifactReaderOrchestrator(
 		orchestrator.WithArtifactReader(proxyClient),
 	)
+	artifactWriterOrchestrator := orchestrator.NewGroupsIOArtifactWriterOrchestrator(
+		orchestrator.WithArtifactWriter(proxyClient),
+	)
 
 	syncDiffOrchestrator := orchestrator.NewSyncDiffOrchestrator(
 		orchestrator.WithSyncDiffMailingListReader(mailingListReaderOrchestrator),
@@ -257,6 +260,7 @@ func run() int {
 		memberReaderOrchestrator,
 		memberWriterOrchestrator,
 		artifactReaderOrchestrator,
+		artifactWriterOrchestrator,
 		accessChecker,
 		syncDiffOrchestrator,
 		syncApplyOrchestrator,

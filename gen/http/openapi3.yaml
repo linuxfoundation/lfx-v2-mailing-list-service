@@ -529,6 +529,60 @@ paths:
             security:
                 - jwt_header_Authorization: []
     /groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}:
+        delete:
+            tags:
+                - mailing-list
+            summary: delete-groupsio-artifact mailing-list
+            description: Soft delete a GroupsIO subgroup artifact. The artifact is kept with deleted_at and deleted_by and stays indexed, but is hidden from the app; the message it came from is not changed in Groups.io. Deleting an artifact that is already deleted succeeds
+            operationId: mailing-list#delete-groupsio-artifact
+            parameters:
+                - name: subgroup_id
+                  in: path
+                  description: Subgroup ID (GroupsIO group ID)
+                  required: true
+                  schema:
+                    type: string
+                    description: Subgroup ID (GroupsIO group ID)
+                    example: Error voluptatem eveniet autem minima.
+                  example: Sequi nostrum consectetur veniam accusantium.
+                - name: artifact_id
+                  in: path
+                  description: Artifact UUID
+                  required: true
+                  schema:
+                    type: string
+                    description: Artifact UUID
+                    example: Ducimus sunt qui ea qui.
+                  example: Et minus.
+            responses:
+                "204":
+                    description: No Content response.
+                "404":
+                    description: 'NotFound: Artifact not found'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NotFoundError'
+                            example:
+                                message: The resource was not found.
+                "500":
+                    description: 'InternalServerError: Internal server error'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/InternalServerError'
+                            example:
+                                message: An internal server error occurred.
+                "503":
+                    description: 'ServiceUnavailable: Service unavailable'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ServiceUnavailableError'
+                            example:
+                                message: The service is unavailable.
+            security:
+                - jwt_header_Authorization: []
         get:
             tags:
                 - mailing-list
@@ -593,12 +647,123 @@ paths:
                                     - 4313954197562039152
                                     - 12700800507033891736
                                     - 11879126697832757989
+                                name: Veniam quaerat minus incidunt pariatur ratione.
                                 project_id: Ducimus cum dolores amet architecto distinctio.
                                 s3_key: Aut delectus.
                                 type: Ut qui libero.
                                 updated_at: Cum quibusdam.
                 "404":
                     description: 'NotFound: Artifact not found'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NotFoundError'
+                            example:
+                                message: The resource was not found.
+                "500":
+                    description: 'InternalServerError: Internal server error'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/InternalServerError'
+                            example:
+                                message: An internal server error occurred.
+                "503":
+                    description: 'ServiceUnavailable: Service unavailable'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ServiceUnavailableError'
+                            example:
+                                message: The service is unavailable.
+            security:
+                - jwt_header_Authorization: []
+        put:
+            tags:
+                - mailing-list
+            summary: update-groupsio-artifact mailing-list
+            description: Set the display name of a GroupsIO subgroup artifact. Only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io
+            operationId: mailing-list#update-groupsio-artifact
+            parameters:
+                - name: subgroup_id
+                  in: path
+                  description: Subgroup ID (GroupsIO group ID)
+                  required: true
+                  schema:
+                    type: string
+                    description: Subgroup ID (GroupsIO group ID)
+                    example: Nisi aut officia in dolore at.
+                  example: Et et et et sit eius.
+                - name: artifact_id
+                  in: path
+                  description: Artifact UUID
+                  required: true
+                  schema:
+                    type: string
+                    description: Artifact UUID
+                    example: Et cum laudantium numquam.
+                  example: Rerum incidunt.
+            requestBody:
+                description: Request body for update-groupsio-artifact.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateGroupsioArtifactRequestBody'
+                        example:
+                            name: Aliquid pariatur dolorum sit.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GroupsioArtifact'
+                            example:
+                                artifact_id: Est animi et illo.
+                                committee_id: Est ipsam.
+                                created_at: Eum officia porro.
+                                created_by:
+                                    email: Eos laborum et commodi officiis.
+                                    id: Explicabo dolorem.
+                                    name: Est provident temporibus quisquam et.
+                                    profile_picture: Id rerum quaerat veritatis.
+                                    username: Nihil assumenda beatae voluptatem fugit.
+                                description: Consectetur quae velit.
+                                download_url: Quam ab repellat modi est.
+                                file_upload_status: Et autem fugiat nihil ab illo.
+                                file_uploaded: true
+                                file_uploaded_at: Quisquam laboriosam et aut modi.
+                                filename: Similique consectetur.
+                                group_id: 12382368421043259630
+                                last_modified_by:
+                                    email: Eos laborum et commodi officiis.
+                                    id: Explicabo dolorem.
+                                    name: Est provident temporibus quisquam et.
+                                    profile_picture: Id rerum quaerat veritatis.
+                                    username: Nihil assumenda beatae voluptatem fugit.
+                                last_posted_at: Eos nostrum deleniti.
+                                last_posted_message_id: 14962810618598169856
+                                link_url: In quia rerum non dignissimos ut eos.
+                                media_type: Modi inventore voluptate reiciendis.
+                                message_ids:
+                                    - 2800598197802778569
+                                    - 13480838518792341131
+                                name: Sint quo.
+                                project_id: Enim consectetur deleniti quis magni.
+                                s3_key: Ipsum ipsa amet eius explicabo sint.
+                                type: Et sed.
+                                updated_at: Illum delectus ut ut autem doloribus.
+                "400":
+                    description: 'BadRequest: Bad request'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BadRequestError'
+                            example:
+                                message: The request was invalid.
+                "404":
+                    description: 'NotFound: Artifact not found or deleted'
                     content:
                         application/json:
                             schema:
@@ -2871,6 +3036,10 @@ components:
                         - 4313954197562039152
                         - 12700800507033891736
                         - 11879126697832757989
+                name:
+                    type: string
+                    description: Display name set in LFX; when present it is shown instead of the filename or link URL
+                    example: Veniam quaerat minus incidunt pariatur ratione.
                 project_id:
                     type: string
                     description: LFX project ID
@@ -2920,6 +3089,7 @@ components:
                     - 4313954197562039152
                     - 12700800507033891736
                     - 11879126697832757989
+                name: Veniam quaerat minus incidunt pariatur ratione.
                 project_id: Ducimus cum dolores amet architecto distinctio.
                 s3_key: Aut delectus.
                 type: Ut qui libero.
@@ -4253,6 +4423,18 @@ components:
                 message: Unauthorized access.
             required:
                 - message
+        UpdateGroupsioArtifactRequestBody:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: Display name (at most 255 characters)
+                    example: Aliquid pariatur dolorum sit.
+            description: Request body for update-groupsio-artifact.
+            example:
+                name: Aliquid pariatur dolorum sit.
+            required:
+                - name
         UpdateGroupsioMailingListRequestBody:
             type: object
             properties:

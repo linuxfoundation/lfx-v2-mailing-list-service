@@ -183,6 +183,7 @@ func transformV1ToGroupsIOArtifact(uid string, data map[string]any) *model.Group
 		CommitteeUID:     mapconv.StringVal(data, "committee_id"),
 		Type:             mapconv.StringVal(data, "type"),
 		MediaType:        mapconv.StringVal(data, "media_type"),
+		Name:             mapconv.StringVal(data, "name"),
 		Filename:         mapconv.StringVal(data, "filename"),
 		LinkURL:          mapconv.StringVal(data, "link_url"),
 		DownloadURL:      mapconv.StringVal(data, "download_url"),
@@ -221,5 +222,33 @@ func transformV1ToGroupsIOArtifact(uid string, data map[string]any) *model.Group
 		}
 	}
 
+	// A soft deleted artifact stays indexed with deleted_at set (and the deleted tag); consumers skip it.
+	if ts := mapconv.StringVal(data, "deleted_at"); ts != "" {
+		if t, err := time.Parse(time.RFC3339, ts); err == nil {
+			artifact.DeletedAt = &t
+		}
+	}
+	artifact.DeletedBy = artifactUserFromMap(data, "deleted_by")
+
 	return artifact
+}
+
+// artifactUserFromMap reads the nested user record stored under key, or returns nil when there is none
+// or it carries no values.
+func artifactUserFromMap(data map[string]any, key string) *model.ArtifactUser {
+	nested, ok := data[key].(map[string]any)
+	if !ok {
+		return nil
+	}
+	user := &model.ArtifactUser{
+		ID:             mapconv.StringVal(nested, "id"),
+		Username:       mapconv.StringVal(nested, "username"),
+		Name:           mapconv.StringVal(nested, "name"),
+		Email:          mapconv.StringVal(nested, "email"),
+		ProfilePicture: mapconv.StringVal(nested, "profile_picture"),
+	}
+	if *user == (model.ArtifactUser{}) {
+		return nil
+	}
+	return user
 }

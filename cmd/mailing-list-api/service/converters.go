@@ -256,6 +256,7 @@ func convertArtifact(a *model.GroupsIOArtifact) *mailinglist.GroupsioArtifact {
 		CommitteeID:         converter.NonEmptyString(a.CommitteeUID),
 		Type:                converter.NonEmptyString(a.Type),
 		MediaType:           converter.NonEmptyString(a.MediaType),
+		Name:                converter.NonEmptyString(a.Name),
 		Filename:            converter.NonEmptyString(a.Filename),
 		LinkURL:             converter.NonEmptyString(a.LinkURL),
 		DownloadURL:         converter.NonEmptyString(a.DownloadURL),

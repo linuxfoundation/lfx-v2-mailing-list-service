@@ -47,10 +47,12 @@ type Client struct {
 	CheckGroupsioSubscriberEndpoint               goa.Endpoint
 	GetGroupsioArtifactEndpoint                   goa.Endpoint
 	GetGroupsioArtifactDownloadEndpoint           goa.Endpoint
+	UpdateGroupsioArtifactEndpoint                goa.Endpoint
+	DeleteGroupsioArtifactEndpoint                goa.Endpoint
 }
 
 // NewClient initializes a "mailing-list" service client given the endpoints.
-func NewClient(livez, readyz, listGroupsioServices, createGroupsioService, getGroupsioService, updateGroupsioService, deleteGroupsioService, getGroupsioServiceProjects, findParentGroupsioService, listGroupsioMailingLists, createGroupsioMailingList, getGroupsioMailingList, updateGroupsioMailingList, deleteGroupsioMailingList, getGroupsioMailingListCount, getGroupsioMailingListMemberCount, getGroupsioMailingListSyncDiff, applyGroupsioMailingListSyncDiff, startGroupsioMailingListSyncDiff, getGroupsioMailingListSyncDiffStatus, startGroupsioMailingListSyncApply, getGroupsioMailingListSyncApplyStatus, listGroupsioMembers, addGroupsioMember, getGroupsioMember, updateGroupsioMember, deleteGroupsioMember, inviteGroupsioMembers, checkGroupsioSubscriber, getGroupsioArtifact, getGroupsioArtifactDownload goa.Endpoint) *Client {
+func NewClient(livez, readyz, listGroupsioServices, createGroupsioService, getGroupsioService, updateGroupsioService, deleteGroupsioService, getGroupsioServiceProjects, findParentGroupsioService, listGroupsioMailingLists, createGroupsioMailingList, getGroupsioMailingList, updateGroupsioMailingList, deleteGroupsioMailingList, getGroupsioMailingListCount, getGroupsioMailingListMemberCount, getGroupsioMailingListSyncDiff, applyGroupsioMailingListSyncDiff, startGroupsioMailingListSyncDiff, getGroupsioMailingListSyncDiffStatus, startGroupsioMailingListSyncApply, getGroupsioMailingListSyncApplyStatus, listGroupsioMembers, addGroupsioMember, getGroupsioMember, updateGroupsioMember, deleteGroupsioMember, inviteGroupsioMembers, checkGroupsioSubscriber, getGroupsioArtifact, getGroupsioArtifactDownload, updateGroupsioArtifact, deleteGroupsioArtifact goa.Endpoint) *Client {
 	return &Client{
 		LivezEndpoint:                                 livez,
 		ReadyzEndpoint:                                readyz,
@@ -83,6 +85,8 @@ func NewClient(livez, readyz, listGroupsioServices, createGroupsioService, getGr
 		CheckGroupsioSubscriberEndpoint:               checkGroupsioSubscriber,
 		GetGroupsioArtifactEndpoint:                   getGroupsioArtifact,
 		GetGroupsioArtifactDownloadEndpoint:           getGroupsioArtifactDownload,
+		UpdateGroupsioArtifactEndpoint:                updateGroupsioArtifact,
+		DeleteGroupsioArtifactEndpoint:                deleteGroupsioArtifact,
 	}
 }
 
@@ -592,4 +596,33 @@ func (c *Client) GetGroupsioArtifactDownload(ctx context.Context, p *GetGroupsio
 		return
 	}
 	return ires.(*GroupsioArtifactDownload), nil
+}
+
+// UpdateGroupsioArtifact calls the "update-groupsio-artifact" endpoint of the
+// "mailing-list" service.
+// UpdateGroupsioArtifact may return the following errors:
+//   - "BadRequest" (type *BadRequestError): Bad request
+//   - "NotFound" (type *NotFoundError): Artifact not found or deleted
+//   - "InternalServerError" (type *InternalServerError): Internal server error
+//   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
+//   - error: internal error
+func (c *Client) UpdateGroupsioArtifact(ctx context.Context, p *UpdateGroupsioArtifactPayload) (res *GroupsioArtifact, err error) {
+	var ires any
+	ires, err = c.UpdateGroupsioArtifactEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*GroupsioArtifact), nil
+}
+
+// DeleteGroupsioArtifact calls the "delete-groupsio-artifact" endpoint of the
+// "mailing-list" service.
+// DeleteGroupsioArtifact may return the following errors:
+//   - "NotFound" (type *NotFoundError): Artifact not found
+//   - "InternalServerError" (type *InternalServerError): Internal server error
+//   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
+//   - error: internal error
+func (c *Client) DeleteGroupsioArtifact(ctx context.Context, p *DeleteGroupsioArtifactPayload) (err error) {
+	_, err = c.DeleteGroupsioArtifactEndpoint(ctx, p)
+	return
 }

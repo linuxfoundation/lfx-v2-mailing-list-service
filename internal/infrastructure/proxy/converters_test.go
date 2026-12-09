@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/linuxfoundation/lfx-v2-mailing-list-service/internal/domain/model"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -923,4 +924,18 @@ func (s *ProxyConvertersSuite) TestToWireSubgroupRequestFilterSerialization() {
 			}
 		})
 	}
+}
+
+func TestToWireArtifactUser(t *testing.T) {
+	assert.Nil(t, toWireArtifactUser(nil))
+	assert.Equal(t,
+		&artifactUserWire{ID: "1", Username: "writer", Name: "A Writer", Email: "w@example.org", ProfilePicture: "p"},
+		toWireArtifactUser(&model.ArtifactUser{ID: "1", Username: "writer", Name: "A Writer", Email: "w@example.org", ProfilePicture: "p"}))
+}
+
+func TestFromWireArtifactCarriesTheDisplayName(t *testing.T) {
+	got := fromWireArtifact(&artifactWire{ArtifactID: "art-1", Name: "Agenda", Filename: "minutes.pdf"})
+
+	assert.Equal(t, "Agenda", got.Name)
+	assert.Equal(t, "minutes.pdf", got.Filename)
 }

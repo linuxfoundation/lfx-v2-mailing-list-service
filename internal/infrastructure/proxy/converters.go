@@ -155,6 +155,20 @@ func fromWireArtifactUser(w *artifactUserWire) *model.ArtifactUser {
 	}
 }
 
+// toWireArtifactUser returns the ITX form of a user reference, or nil when there is no user.
+func toWireArtifactUser(u *model.ArtifactUser) *artifactUserWire {
+	if u == nil {
+		return nil
+	}
+	return &artifactUserWire{
+		ID:             u.ID,
+		Username:       u.Username,
+		Name:           u.Name,
+		Email:          u.Email,
+		ProfilePicture: u.ProfilePicture,
+	}
+}
+
 func fromWireArtifact(w *artifactWire) *model.GroupsIOArtifact {
 	if w == nil {
 		return nil
@@ -168,6 +182,7 @@ func fromWireArtifact(w *artifactWire) *model.GroupsIOArtifact {
 		CommitteeUID:        w.CommitteeID,
 		Type:                w.Type,
 		MediaType:           w.MediaType,
+		Name:                w.Name,
 		Filename:            w.Filename,
 		LinkURL:             w.LinkURL,
 		DownloadURL:         w.DownloadURL,

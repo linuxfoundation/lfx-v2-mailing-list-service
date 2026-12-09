@@ -60,6 +60,8 @@ Base URL (local): `http://localhost:8080`
 |--------|------|------|-------------|
 | `GET` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT | Get artifact metadata |
 | `GET` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}/download` | JWT | Get a presigned S3 download URL (expires in 15 min) |
+| `PUT` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT (list writer) | Set the artifact's display name (`name`) |
+| `DELETE` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT (list writer) | Soft delete the artifact (hidden from the app; Groups.io is untouched) |
 
 ### Utilities
 
@@ -537,6 +539,22 @@ curl -H "Authorization: Bearer $TOKEN" \
 curl -H "Authorization: Bearer $TOKEN" \
   "$BASE/groupsio/mailing-lists/<subgroup-id>/artifacts/<artifact-uuid>/download"
 # {"url":"https://s3.amazonaws.com/...?X-Amz-Expires=900&..."}
+```
+
+**Rename an artifact** (sets the display `name`; `filename` and `link_url` are never changed; max 255 characters; requires writer on the mailing list):
+```bash
+curl -X PUT -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Q3 roadmap"}' \
+  "$BASE/groupsio/mailing-lists/<subgroup-id>/artifacts/<artifact-uuid>"
+# 200 OK — returns the updated artifact
+```
+
+**Delete an artifact** (soft delete in ITX: sets `deleted_at`/`deleted_by`; idempotent; requires writer on the mailing list):
+```bash
+curl -X DELETE -H "Authorization: Bearer $TOKEN" \
+  "$BASE/groupsio/mailing-lists/<subgroup-id>/artifacts/<artifact-uuid>"
+# 204 No Content
 ```
 
 ### Check Subscriber

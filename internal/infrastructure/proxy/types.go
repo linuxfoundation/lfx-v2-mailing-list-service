@@ -164,6 +164,7 @@ type artifactWire struct {
 	CommitteeID         string            `json:"committee_id,omitempty"`
 	Type                string            `json:"type,omitempty"`
 	MediaType           string            `json:"media_type,omitempty"`
+	Name                string            `json:"name,omitempty"`
 	Filename            string            `json:"filename,omitempty"`
 	LinkURL             string            `json:"link_url,omitempty"`
 	DownloadURL         string            `json:"download_url,omitempty"`
@@ -179,6 +180,17 @@ type artifactWire struct {
 	LastModifiedBy      *artifactUserWire `json:"last_modified_by,omitempty"`
 	CreatedAt           string            `json:"created_at,omitempty"`
 	UpdatedAt           string            `json:"last_modified_at,omitempty"`
+}
+
+// artifactNameRequestWire is the ITX request body that sets an artifact's display name.
+type artifactNameRequestWire struct {
+	Name           string            `json:"name"`
+	LastModifiedBy *artifactUserWire `json:"last_modified_by,omitempty"`
+}
+
+// artifactDeleteRequestWire is the ITX request body of an artifact soft delete.
+type artifactDeleteRequestWire struct {
+	DeletedBy *artifactUserWire `json:"deleted_by,omitempty"`
 }
 
 // artifactDownloadResponseWire represents the presigned download URL response from the ITX API.
