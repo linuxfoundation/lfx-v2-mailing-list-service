@@ -883,7 +883,10 @@ var _ = dsl.Service("mailing-list", func() {
 			BearerTokenAttribute()
 			dsl.Attribute("subgroup_id", dsl.String, "Subgroup ID (GroupsIO group ID)")
 			dsl.Attribute("artifact_id", dsl.String, "Artifact UUID")
-			dsl.Attribute("name", dsl.String, "Display name (at most 255 characters)")
+			dsl.Attribute("name", dsl.String, "Display name (1 to 255 characters)", func() {
+				dsl.MinLength(1)
+				dsl.MaxLength(255)
+			})
 			dsl.Required("subgroup_id", "artifact_id", "name")
 			dsl.Token("bearer_token", dsl.String)
 		})

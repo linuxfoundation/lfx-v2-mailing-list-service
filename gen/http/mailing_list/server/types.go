@@ -9,6 +9,8 @@
 package server
 
 import (
+	"unicode/utf8"
+
 	mailinglist "github.com/linuxfoundation/lfx-v2-mailing-list-service/gen/mailing_list"
 	goa "goa.design/goa/v3/pkg"
 )
@@ -208,7 +210,7 @@ type CheckGroupsioSubscriberRequestBody struct {
 // UpdateGroupsioArtifactRequestBody is the type of the "mailing-list" service
 // "update-groupsio-artifact" endpoint HTTP request body.
 type UpdateGroupsioArtifactRequestBody struct {
-	// Display name (at most 255 characters)
+	// Display name (1 to 255 characters)
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 }
 
@@ -4450,6 +4452,16 @@ func ValidateCheckGroupsioSubscriberRequestBody(body *CheckGroupsioSubscriberReq
 func ValidateUpdateGroupsioArtifactRequestBody(body *UpdateGroupsioArtifactRequestBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Name != nil {
+		if utf8.RuneCountInString(*body.Name) < 1 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.name", *body.Name, utf8.RuneCountInString(*body.Name), 1, true))
+		}
+	}
+	if body.Name != nil {
+		if utf8.RuneCountInString(*body.Name) > 255 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.name", *body.Name, utf8.RuneCountInString(*body.Name), 255, false))
+		}
 	}
 	return
 }

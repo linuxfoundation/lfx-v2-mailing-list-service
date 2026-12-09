@@ -208,7 +208,7 @@ type CheckGroupsioSubscriberRequestBody struct {
 // UpdateGroupsioArtifactRequestBody is the type of the "mailing-list" service
 // "update-groupsio-artifact" endpoint HTTP request body.
 type UpdateGroupsioArtifactRequestBody struct {
-	// Display name (at most 255 characters)
+	// Display name (1 to 255 characters)
 	Name string `form:"name" json:"name" xml:"name"`
 }
 

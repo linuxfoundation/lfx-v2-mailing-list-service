@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"regexp"
 	"time"
 
 	"github.com/auth0/go-auth0/authentication"
@@ -648,9 +649,33 @@ func (c *itx) GetArtifactDownloadURL(ctx context.Context, subgroupID string, art
 
 // ---- GroupsIOArtifactWriter implementation ----
 
+var (
+	// artifactIDPattern matches an artifact ID, which ITX derives as a UUID.
+	artifactIDPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
+	// subgroupIDPattern matches a plain path segment. It admits both numeric and UUID subgroup IDs and rejects
+	// ".", ".." and anything containing a slash, so an ID cannot change which ITX route is called.
+	subgroupIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+)
+
+// validateArtifactWriteIDs rejects IDs that could change the ITX route: url.JoinPath collapses "." and ".."
+// elements, so an unchecked artifact ID of ".." would send a write to the mailing list instead of one artifact.
+// The service credential makes this the only check on which ITX route a write reaches.
+func validateArtifactWriteIDs(subgroupID, artifactID string) error {
+	if !subgroupIDPattern.MatchString(subgroupID) {
+		return errs.NewValidation("invalid subgroup id")
+	}
+	if !artifactIDPattern.MatchString(artifactID) {
+		return errs.NewValidation("invalid artifact id")
+	}
+	return nil
+}
+
 // UpdateArtifactName sets the display name of an artifact. ITX changes only its own copy: the filename
 // and link URL, which mirror Groups.io, are untouched.
 func (c *itx) UpdateArtifactName(ctx context.Context, subgroupID string, artifactID string, name string, modifiedBy *model.ArtifactUser) (*model.GroupsIOArtifact, error) {
+	if err := validateArtifactWriteIDs(subgroupID, artifactID); err != nil {
+		return nil, err
+	}
 	bodyBytes, err := json.Marshal(&artifactNameRequestWire{Name: name, LastModifiedBy: toWireArtifactUser(modifiedBy)})
 	if err != nil {
 		return nil, errs.NewUnexpected("failed to marshal request", err)
@@ -672,6 +697,9 @@ func (c *itx) UpdateArtifactName(ctx context.Context, subgroupID string, artifac
 
 // DeleteArtifact soft deletes an artifact in ITX. The record is kept with deleted_at and deleted_by.
 func (c *itx) DeleteArtifact(ctx context.Context, subgroupID string, artifactID string, deletedBy *model.ArtifactUser) error {
+	if err := validateArtifactWriteIDs(subgroupID, artifactID); err != nil {
+		return err
+	}
 	bodyBytes, err := json.Marshal(&artifactDeleteRequestWire{DeletedBy: toWireArtifactUser(deletedBy)})
 	if err != nil {
 		return errs.NewUnexpected("failed to marshal request", err)

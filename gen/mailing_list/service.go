@@ -884,7 +884,7 @@ type UpdateGroupsioArtifactPayload struct {
 	SubgroupID string
 	// Artifact UUID
 	ArtifactID string
-	// Display name (at most 255 characters)
+	// Display name (1 to 255 characters)
 	Name string
 }
 

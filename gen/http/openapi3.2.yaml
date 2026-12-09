@@ -712,7 +712,7 @@ paths:
                         schema:
                             $ref: '#/components/schemas/UpdateGroupsioArtifactRequestBody'
                         example:
-                            name: Aliquid pariatur dolorum sit.
+                            name: c
             responses:
                 "200":
                     description: OK response.
@@ -4429,11 +4429,13 @@ components:
             properties:
                 name:
                     type: string
-                    description: Display name (at most 255 characters)
-                    example: Aliquid pariatur dolorum sit.
+                    description: Display name (1 to 255 characters)
+                    example: c
+                    minLength: 1
+                    maxLength: 255
             description: Request body for update-groupsio-artifact.
             example:
-                name: Aliquid pariatur dolorum sit.
+                name: c
             required:
                 - name
         UpdateGroupsioMailingListRequestBody:

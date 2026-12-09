@@ -3468,10 +3468,12 @@ definitions:
         properties:
             name:
                 type: string
-                description: Display name (at most 255 characters)
-                example: Aliquid pariatur dolorum sit.
+                description: Display name (1 to 255 characters)
+                example: c
+                minLength: 1
+                maxLength: 255
         example:
-            name: Aliquid pariatur dolorum sit.
+            name: c
         required:
             - name
     MailingListUpdateGroupsioMailingListRequestBody:

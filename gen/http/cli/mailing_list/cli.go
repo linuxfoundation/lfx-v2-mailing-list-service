@@ -1213,7 +1213,7 @@ func mailingListUpdateGroupsioArtifactUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-artifact --body '{\n      \"name\": \"Aliquid pariatur dolorum sit.\"\n   }' --subgroup-id \"Nisi aut officia in dolore at.\" --artifact-id \"Et cum laudantium numquam.\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-artifact --body '{\n      \"name\": \"c\"\n   }' --subgroup-id \"Nisi aut officia in dolore at.\" --artifact-id \"Et cum laudantium numquam.\" --bearer-token \"eyJhbGci...\"")
 }
 
 func mailingListDeleteGroupsioArtifactUsage() {
