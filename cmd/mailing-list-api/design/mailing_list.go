@@ -135,7 +135,14 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("update-groupsio-service", func() {
-		dsl.Description("Update a GroupsIO service. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read")
+		dsl.Description("Update a GroupsIO service. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read. " +
+			"Update semantics: although this is a PUT, it is not a full replacement. Only the fields the request supplies are sent to ITX; " +
+			"a field that is omitted (or sent empty) is left out of the ITX request rather than sent as a zero value, so no field can be cleared through this endpoint. " +
+			"No Required field is declared beyond service_id, and the server rejects no field. " +
+			"If-Match: optional; a stale value returns 412 Precondition Failed, a missing or empty value applies the update unconditionally (no 428), " +
+			"and the value is forwarded to ITX without format validation. " +
+			"This deviates from the platform policy (PUT is full replacement, If-Match required with 428), which this endpoint does not yet follow. " +
+			"Policy: https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
@@ -324,7 +331,13 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("update-groupsio-mailing-list", func() {
-		dsl.Description("Update a GroupsIO subgroup. A field the request leaves out keeps its stored value. Only committee_uid (an empty string unlinks the committee) and the committee filter lists (an empty list clears them) can be cleared. An empty value for an unconstrained string field is treated as omitted, and an empty value for an enum or UUID field is rejected with a 400, so omit those fields to keep their stored value. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read")
+		dsl.Description("Update a GroupsIO subgroup. A field the request leaves out keeps its stored value. Only committee_uid (an empty string unlinks the committee) and the committee filter lists (an empty list clears them) can be cleared. An empty value for an unconstrained string field is treated as omitted, and an empty value for an enum or UUID field is rejected with a 400, so omit those fields to keep their stored value. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read. " +
+			"Update semantics: although this is a PUT, it is a partial merge, not a full replacement, as described above: omitted fields keep their stored value. " +
+			"The server rejects an empty enum or UUID value with 400 and does not let a client clear any other field. " +
+			"If-Match: optional; a stale value returns 412 Precondition Failed, a missing or empty value applies the update unconditionally (no 428), " +
+			"and the value is forwarded to ITX without format validation. " +
+			"This deviates from the platform policy (a merge should be a PATCH; If-Match required with 428), which this endpoint does not yet follow. " +
+			"Policy: https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
@@ -714,7 +727,14 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("update-groupsio-member", func() {
-		dsl.Description("Update a member of a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read")
+		dsl.Description("Update a member of a GroupsIO subgroup. An optional If-Match header (the ETag from a GET) makes the update fail with 412 if the resource changed since it was read. " +
+			"Update semantics: although this is a PUT, it is not a full replacement. Only the fields the request supplies are sent to ITX; " +
+			"a field that is omitted (or sent empty) is left out of the ITX request rather than sent as a zero value, so no field can be cleared through this endpoint. " +
+			"No Required field is declared beyond subgroup_id and member_id, and the server rejects no field. " +
+			"If-Match: optional; a stale value returns 412 Precondition Failed, a missing or empty value applies the update unconditionally (no 428), " +
+			"and the value is forwarded to ITX without format validation. " +
+			"This deviates from the platform policy (PUT is full replacement, If-Match required with 428), which this endpoint does not yet follow. " +
+			"Policy: https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()

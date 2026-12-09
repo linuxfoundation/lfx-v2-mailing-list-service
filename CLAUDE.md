@@ -37,6 +37,15 @@ This service uses GOA v3 for API design and code generation:
 
 This applies to method changes, path changes, new endpoints, and deleted endpoints.
 
+### Update semantics (PUT, PATCH, ETag)
+
+The platform policy for `PUT`, `PATCH`, and `ETag`/`If-Match` is at
+https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
+
+A new or changed PUT or PATCH must state full-replace or merge in its Goa description and declare its If-Match behavior (412 for a stale value, 428 for a missing one on v2-owned resources).
+
+What this repo returns today: the three GroupsIO `PUT` endpoints (service, mailing list, member) forward only the fields the request supplies to ITX (merge-like, not full replacement) and take an optional `If-Match`: a stale value returns 412, a missing value applies the update unconditionally (no 428). Their descriptions say so.
+
 ### Indexer Contract Documentation
 
 **Whenever you add, remove, or change what this service sends to the indexer (tags, schema fields, IndexingConfig, access messages), you MUST update `docs/indexer-contract.md`:**
