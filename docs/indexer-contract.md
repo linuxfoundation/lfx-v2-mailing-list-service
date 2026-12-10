@@ -441,7 +441,7 @@ The message is a `GenericFGAMessage` with `object_type: groupsio_mailing_list` a
 | `created_by` | object (optional) | User who created the artifact (`id`, `username`, `name`, `email`, `profile_picture`); **not populated by `transformV1ToGroupsIOArtifact`** — omitted from v1-sync payloads |
 | `last_modified_by` | object (optional) | User who last modified the artifact; **not populated by `transformV1ToGroupsIOArtifact`** — omitted from v1-sync payloads |
 | `deleted_at` | timestamp (optional) | Soft-delete time (RFC3339). Soft-deleted artifacts stay indexed; consumers must skip them |
-| `deleted_by` | object (optional) | User who soft-deleted the artifact (`username`, `email`) |
+| `deleted_by` | object (optional) | User who soft-deleted the artifact (`id`, `username` only; name, email and profile picture are deliberately not indexed, since every viewer of a public list can read the index) |
 | `created_at` | timestamp | Creation time (RFC3339) |
 | `updated_at` | timestamp | Last update time (RFC3339) |
 

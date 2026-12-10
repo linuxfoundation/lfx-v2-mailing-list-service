@@ -146,9 +146,10 @@ type Service interface {
 	GetGroupsioArtifact(context.Context, *GetGroupsioArtifactPayload) (res *GroupsioArtifact, err error)
 	// Get a presigned S3 download URL for a GroupsIO subgroup artifact
 	GetGroupsioArtifactDownload(context.Context, *GetGroupsioArtifactDownloadPayload) (res *GroupsioArtifactDownload, err error)
-	// Set the display name of a GroupsIO subgroup artifact. Only the name LFX
-	// shows changes; the filename and link URL stay as Groups.io has them, and
-	// nothing changes in Groups.io
+	// Set the display name of a GroupsIO subgroup artifact. This is a targeted
+	// action: only the name LFX shows changes; the filename and link URL stay as
+	// Groups.io has them, and nothing changes in Groups.io. If-Match is not
+	// honored: the rename applies unconditionally (last write wins, no 412 or 428)
 	UpdateGroupsioArtifact(context.Context, *UpdateGroupsioArtifactPayload) (res *GroupsioArtifact, err error)
 	// Soft delete a GroupsIO subgroup artifact. The artifact is kept with
 	// deleted_at and deleted_by and stays indexed, but is hidden from the app; the

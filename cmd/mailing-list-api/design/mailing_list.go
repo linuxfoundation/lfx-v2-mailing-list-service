@@ -901,7 +901,7 @@ var _ = dsl.Service("mailing-list", func() {
 	})
 
 	dsl.Method("update-groupsio-artifact", func() {
-		dsl.Description("Set the display name of a GroupsIO subgroup artifact. Only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io")
+		dsl.Description("Set the display name of a GroupsIO subgroup artifact. This is a targeted action: only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io. If-Match is not honored: the rename applies unconditionally (last write wins, no 412 or 428)")
 		dsl.Security(JWTAuth)
 		dsl.Payload(func() {
 			BearerTokenAttribute()
@@ -910,6 +910,7 @@ var _ = dsl.Service("mailing-list", func() {
 			dsl.Attribute("name", dsl.String, "Display name (1 to 255 characters)", func() {
 				dsl.MinLength(1)
 				dsl.MaxLength(255)
+				dsl.Pattern(`\S`) // not blank
 			})
 			dsl.Required("subgroup_id", "artifact_id", "name")
 			dsl.Token("bearer_token", dsl.String)

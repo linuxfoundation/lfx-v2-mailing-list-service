@@ -353,7 +353,7 @@ paths:
             tags:
                 - mailing-list
             summary: update-groupsio-artifact mailing-list
-            description: Set the display name of a GroupsIO subgroup artifact. Only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io
+            description: 'Set the display name of a GroupsIO subgroup artifact. This is a targeted action: only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io. If-Match is not honored: the rename applies unconditionally (last write wins, no 412 or 428)'
             operationId: mailing-list#update-groupsio-artifact
             parameters:
                 - name: subgroup_id
@@ -3476,6 +3476,7 @@ definitions:
                 type: string
                 description: Display name (1 to 255 characters)
                 example: c
+                pattern: \S
                 minLength: 1
                 maxLength: 255
         example:

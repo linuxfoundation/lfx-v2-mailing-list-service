@@ -60,7 +60,7 @@ Base URL (local): `http://localhost:8080`
 |--------|------|------|-------------|
 | `GET` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT | Get artifact metadata |
 | `GET` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}/download` | JWT | Get a presigned S3 download URL (expires in 15 min) |
-| `PUT` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT (list writer) | Set the artifact's display name (`name`) |
+| `PUT` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT (list writer) | Set the artifact's display name (`name`, not blank); targeted action, `If-Match` is not honored (applies unconditionally, no `412`/`428`) |
 | `DELETE` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT (list writer) | Soft delete the artifact (hidden from the app; Groups.io is untouched) |
 
 ### Utilities

@@ -219,7 +219,7 @@ func TestHandleDataStreamArtifactUpdate_SoftDeletedArtifactStaysIndexedAndTagged
 		"group_id":   float64(42),
 		"filename":   "minutes.pdf",
 		"deleted_at": "2026-12-09T10:00:00Z",
-		"deleted_by": map[string]any{"username": "writer", "email": "writer@example.org"},
+		"deleted_by": map[string]any{"id": "u1", "username": "writer", "email": "writer@example.org"},
 	})
 
 	assert.NotEqual(t, model.ActionDeleted, msg.Action, "a soft delete is an update: the artifact is not removed from the index")
@@ -229,22 +229,19 @@ func TestHandleDataStreamArtifactUpdate_SoftDeletedArtifactStaysIndexedAndTagged
 	data, ok := msg.Data.(map[string]any)
 	require.True(t, ok)
 	assert.Equal(t, "2026-12-09T10:00:00Z", data["deleted_at"])
-	assert.Equal(t, map[string]any{"username": "writer", "email": "writer@example.org"}, data["deleted_by"])
+	assert.Equal(t, map[string]any{"id": "u1", "username": "writer"}, data["deleted_by"], "the email is not indexed")
 }
 
-func TestHandleDataStreamArtifactUpdate_UnparsableDeletedAtIsNotADelete(t *testing.T) {
+func TestHandleDataStreamArtifactUpdate_UnparsableDeletedAtIsStillADelete(t *testing.T) {
 	msg := artifactIndexerMessage(t, map[string]any{"group_id": float64(42), "deleted_at": "not a date"})
 
-	assert.NotContains(t, msg.Tags, model.DeletedTag)
-	data, ok := msg.Data.(map[string]any)
-	require.True(t, ok)
-	assert.NotContains(t, data, "deleted_at")
+	assert.Contains(t, msg.Tags, model.DeletedTag, "an unreadable deleted_at fails closed")
 }
 
 func TestArtifactUserFromMap(t *testing.T) {
 	t.Run("reads the nested user", func(t *testing.T) {
 		got := artifactUserFromMap(map[string]any{"deleted_by": map[string]any{"id": "1", "username": "writer", "name": "A Writer", "email": "w@example.org", "profile_picture": "p"}}, "deleted_by")
-		assert.Equal(t, &model.ArtifactUser{ID: "1", Username: "writer", Name: "A Writer", Email: "w@example.org", ProfilePicture: "p"}, got)
+		assert.Equal(t, &model.ArtifactUser{ID: "1", Username: "writer"}, got, "only id and username are kept")
 	})
 	t.Run("nil when the key is absent, not a map, or carries no values", func(t *testing.T) {
 		assert.Nil(t, artifactUserFromMap(map[string]any{}, "deleted_by"))

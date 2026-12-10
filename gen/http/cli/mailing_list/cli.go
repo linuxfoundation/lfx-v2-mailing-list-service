@@ -534,7 +534,7 @@ func mailingListUsage() {
 	fmt.Fprintln(os.Stderr, `    check-groupsio-subscriber: Check if an email address is subscribed to a GroupsIO subgroup`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-artifact: Get a GroupsIO subgroup artifact by ID`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-artifact-download: Get a presigned S3 download URL for a GroupsIO subgroup artifact`)
-	fmt.Fprintln(os.Stderr, `    update-groupsio-artifact: Set the display name of a GroupsIO subgroup artifact. Only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io`)
+	fmt.Fprintln(os.Stderr, `    update-groupsio-artifact: Set the display name of a GroupsIO subgroup artifact. This is a targeted action: only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io. If-Match is not honored: the rename applies unconditionally (last write wins, no 412 or 428)`)
 	fmt.Fprintln(os.Stderr, `    delete-groupsio-artifact: Soft delete a GroupsIO subgroup artifact. The artifact is kept with deleted_at and deleted_by and stays indexed, but is hidden from the app; the message it came from is not changed in Groups.io. Deleting an artifact that is already deleted succeeds`)
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Additional help:")
@@ -1203,7 +1203,7 @@ func mailingListUpdateGroupsioArtifactUsage() {
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Set the display name of a GroupsIO subgroup artifact. Only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io`)
+	fmt.Fprintln(os.Stderr, `Set the display name of a GroupsIO subgroup artifact. This is a targeted action: only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io. If-Match is not honored: the rename applies unconditionally (last write wins, no 412 or 428)`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)
