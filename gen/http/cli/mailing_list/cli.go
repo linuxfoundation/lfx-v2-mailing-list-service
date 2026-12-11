@@ -24,7 +24,7 @@ import (
 //	command (subcommand1|subcommand2|...)
 func UsageCommands() []string {
 	return []string{
-		"mailing-list (livez|readyz|list-groupsio-services|create-groupsio-service|get-groupsio-service|update-groupsio-service|delete-groupsio-service|get-groupsio-service-projects|find-parent-groupsio-service|list-groupsio-mailing-lists|create-groupsio-mailing-list|get-groupsio-mailing-list|update-groupsio-mailing-list|delete-groupsio-mailing-list|get-groupsio-mailing-list-count|get-groupsio-mailing-list-member-count|get-groupsio-mailing-list-sync-diff|apply-groupsio-mailing-list-sync-diff|start-groupsio-mailing-list-sync-diff|get-groupsio-mailing-list-sync-diff-status|start-groupsio-mailing-list-sync-apply|get-groupsio-mailing-list-sync-apply-status|list-groupsio-members|add-groupsio-member|get-groupsio-member|update-groupsio-member|delete-groupsio-member|invite-groupsio-members|check-groupsio-subscriber|get-groupsio-artifact|get-groupsio-artifact-download)",
+		"mailing-list (livez|readyz|list-groupsio-services|create-groupsio-service|get-groupsio-service|update-groupsio-service|delete-groupsio-service|get-groupsio-service-projects|find-parent-groupsio-service|list-groupsio-mailing-lists|create-groupsio-mailing-list|get-groupsio-mailing-list|update-groupsio-mailing-list|delete-groupsio-mailing-list|get-groupsio-mailing-list-count|get-groupsio-mailing-list-member-count|get-groupsio-mailing-list-sync-diff|apply-groupsio-mailing-list-sync-diff|start-groupsio-mailing-list-sync-diff|get-groupsio-mailing-list-sync-diff-status|start-groupsio-mailing-list-sync-apply|get-groupsio-mailing-list-sync-apply-status|list-groupsio-members|add-groupsio-member|get-groupsio-member|update-groupsio-member|delete-groupsio-member|invite-groupsio-members|check-groupsio-subscriber|get-groupsio-artifact|get-groupsio-artifact-download|update-groupsio-artifact|delete-groupsio-artifact)",
 	}
 }
 
@@ -185,6 +185,17 @@ func ParseEndpoint(
 		mailingListGetGroupsioArtifactDownloadSubgroupIDFlag  = mailingListGetGroupsioArtifactDownloadFlags.String("subgroup-id", "REQUIRED", "Subgroup ID (GroupsIO group ID)")
 		mailingListGetGroupsioArtifactDownloadArtifactIDFlag  = mailingListGetGroupsioArtifactDownloadFlags.String("artifact-id", "REQUIRED", "Artifact UUID")
 		mailingListGetGroupsioArtifactDownloadBearerTokenFlag = mailingListGetGroupsioArtifactDownloadFlags.String("bearer-token", "", "")
+
+		mailingListUpdateGroupsioArtifactFlags           = flag.NewFlagSet("update-groupsio-artifact", flag.ExitOnError)
+		mailingListUpdateGroupsioArtifactBodyFlag        = mailingListUpdateGroupsioArtifactFlags.String("body", "REQUIRED", "")
+		mailingListUpdateGroupsioArtifactSubgroupIDFlag  = mailingListUpdateGroupsioArtifactFlags.String("subgroup-id", "REQUIRED", "Subgroup ID (GroupsIO group ID)")
+		mailingListUpdateGroupsioArtifactArtifactIDFlag  = mailingListUpdateGroupsioArtifactFlags.String("artifact-id", "REQUIRED", "Artifact UUID")
+		mailingListUpdateGroupsioArtifactBearerTokenFlag = mailingListUpdateGroupsioArtifactFlags.String("bearer-token", "", "")
+
+		mailingListDeleteGroupsioArtifactFlags           = flag.NewFlagSet("delete-groupsio-artifact", flag.ExitOnError)
+		mailingListDeleteGroupsioArtifactSubgroupIDFlag  = mailingListDeleteGroupsioArtifactFlags.String("subgroup-id", "REQUIRED", "Subgroup ID (GroupsIO group ID)")
+		mailingListDeleteGroupsioArtifactArtifactIDFlag  = mailingListDeleteGroupsioArtifactFlags.String("artifact-id", "REQUIRED", "Artifact UUID")
+		mailingListDeleteGroupsioArtifactBearerTokenFlag = mailingListDeleteGroupsioArtifactFlags.String("bearer-token", "", "")
 	)
 	mailingListFlags.Usage = mailingListUsage
 	mailingListLivezFlags.Usage = mailingListLivezUsage
@@ -218,6 +229,8 @@ func ParseEndpoint(
 	mailingListCheckGroupsioSubscriberFlags.Usage = mailingListCheckGroupsioSubscriberUsage
 	mailingListGetGroupsioArtifactFlags.Usage = mailingListGetGroupsioArtifactUsage
 	mailingListGetGroupsioArtifactDownloadFlags.Usage = mailingListGetGroupsioArtifactDownloadUsage
+	mailingListUpdateGroupsioArtifactFlags.Usage = mailingListUpdateGroupsioArtifactUsage
+	mailingListDeleteGroupsioArtifactFlags.Usage = mailingListDeleteGroupsioArtifactUsage
 
 	if err := flag.CommandLine.Parse(os.Args[1:]); err != nil {
 		return nil, nil, err
@@ -346,6 +359,12 @@ func ParseEndpoint(
 			case "get-groupsio-artifact-download":
 				epf = mailingListGetGroupsioArtifactDownloadFlags
 
+			case "update-groupsio-artifact":
+				epf = mailingListUpdateGroupsioArtifactFlags
+
+			case "delete-groupsio-artifact":
+				epf = mailingListDeleteGroupsioArtifactFlags
+
 			}
 
 		}
@@ -462,6 +481,12 @@ func ParseEndpoint(
 			case "get-groupsio-artifact-download":
 				endpoint = c.GetGroupsioArtifactDownload()
 				data, err = mailinglistc.BuildGetGroupsioArtifactDownloadPayload(*mailingListGetGroupsioArtifactDownloadSubgroupIDFlag, *mailingListGetGroupsioArtifactDownloadArtifactIDFlag, *mailingListGetGroupsioArtifactDownloadBearerTokenFlag)
+			case "update-groupsio-artifact":
+				endpoint = c.UpdateGroupsioArtifact()
+				data, err = mailinglistc.BuildUpdateGroupsioArtifactPayload(*mailingListUpdateGroupsioArtifactBodyFlag, *mailingListUpdateGroupsioArtifactSubgroupIDFlag, *mailingListUpdateGroupsioArtifactArtifactIDFlag, *mailingListUpdateGroupsioArtifactBearerTokenFlag)
+			case "delete-groupsio-artifact":
+				endpoint = c.DeleteGroupsioArtifact()
+				data, err = mailinglistc.BuildDeleteGroupsioArtifactPayload(*mailingListDeleteGroupsioArtifactSubgroupIDFlag, *mailingListDeleteGroupsioArtifactArtifactIDFlag, *mailingListDeleteGroupsioArtifactBearerTokenFlag)
 			}
 		}
 	}
@@ -509,6 +534,8 @@ func mailingListUsage() {
 	fmt.Fprintln(os.Stderr, `    check-groupsio-subscriber: Check if an email address is subscribed to a GroupsIO subgroup`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-artifact: Get a GroupsIO subgroup artifact by ID`)
 	fmt.Fprintln(os.Stderr, `    get-groupsio-artifact-download: Get a presigned S3 download URL for a GroupsIO subgroup artifact`)
+	fmt.Fprintln(os.Stderr, `    update-groupsio-artifact: Set the display name of a GroupsIO subgroup artifact. This is a targeted action: only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io. If-Match is not honored: the rename applies unconditionally (last write wins, no 412 or 428)`)
+	fmt.Fprintln(os.Stderr, `    delete-groupsio-artifact: Soft delete a GroupsIO subgroup artifact. The artifact is kept with deleted_at and deleted_by and stays indexed, but is hidden from the app; the message it came from is not changed in Groups.io. Deleting an artifact that is already deleted succeeds`)
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Additional help:")
 	fmt.Fprintf(os.Stderr, "    %s mailing-list COMMAND --help\n", os.Args[0])
@@ -1163,4 +1190,50 @@ func mailingListGetGroupsioArtifactDownloadUsage() {
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
 	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list get-groupsio-artifact-download --subgroup-id \"Ipsa quis unde.\" --artifact-id \"Nam ab.\" --bearer-token \"eyJhbGci...\"")
+}
+
+func mailingListUpdateGroupsioArtifactUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] mailing-list update-groupsio-artifact", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -subgroup-id STRING")
+	fmt.Fprint(os.Stderr, " -artifact-id STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Set the display name of a GroupsIO subgroup artifact. This is a targeted action: only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io. If-Match is not honored: the rename applies unconditionally (last write wins, no 412 or 428)`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -subgroup-id STRING: Subgroup ID (GroupsIO group ID)`)
+	fmt.Fprintln(os.Stderr, `    -artifact-id STRING: Artifact UUID`)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list update-groupsio-artifact --body '{\n      \"name\": \"c\"\n   }' --subgroup-id \"Nisi aut officia in dolore at.\" --artifact-id \"Et cum laudantium numquam.\" --bearer-token \"eyJhbGci...\"")
+}
+
+func mailingListDeleteGroupsioArtifactUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] mailing-list delete-groupsio-artifact", os.Args[0])
+	fmt.Fprint(os.Stderr, " -subgroup-id STRING")
+	fmt.Fprint(os.Stderr, " -artifact-id STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Soft delete a GroupsIO subgroup artifact. The artifact is kept with deleted_at and deleted_by and stays indexed, but is hidden from the app; the message it came from is not changed in Groups.io. Deleting an artifact that is already deleted succeeds`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -subgroup-id STRING: Subgroup ID (GroupsIO group ID)`)
+	fmt.Fprintln(os.Stderr, `    -artifact-id STRING: Artifact UUID`)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "mailing-list delete-groupsio-artifact --subgroup-id \"Error voluptatem eveniet autem minima.\" --artifact-id \"Ducimus sunt qui ea qui.\" --bearer-token \"eyJhbGci...\"")
 }

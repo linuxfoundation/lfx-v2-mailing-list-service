@@ -349,6 +349,111 @@ paths:
                 - http
             security:
                 - jwt_header_Authorization: []
+        put:
+            tags:
+                - mailing-list
+            summary: update-groupsio-artifact mailing-list
+            description: 'Set the display name of a GroupsIO subgroup artifact. This is a targeted action: only the name LFX shows changes; the filename and link URL stay as Groups.io has them, and nothing changes in Groups.io. If-Match is not honored: the rename applies unconditionally (last write wins, no 412 or 428)'
+            operationId: mailing-list#update-groupsio-artifact
+            parameters:
+                - name: subgroup_id
+                  in: path
+                  description: Subgroup ID (GroupsIO group ID)
+                  required: true
+                  type: string
+                - name: artifact_id
+                  in: path
+                  description: Artifact UUID
+                  required: true
+                  type: string
+                - name: Update-Groupsio-ArtifactRequestBody
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/MailingListUpdateGroupsioArtifactRequestBody'
+                    required:
+                        - name
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/GroupsioArtifact'
+                "400":
+                    description: Bad Request response.
+                    schema:
+                        $ref: '#/definitions/BadRequestError'
+                        required:
+                            - message
+                "404":
+                    description: Not Found response.
+                    schema:
+                        $ref: '#/definitions/NotFoundError'
+                        required:
+                            - message
+                "500":
+                    description: Internal Server Error response.
+                    schema:
+                        $ref: '#/definitions/InternalServerError'
+                        required:
+                            - message
+                "503":
+                    description: Service Unavailable response.
+                    schema:
+                        $ref: '#/definitions/ServiceUnavailableError'
+                        required:
+                            - message
+            schemes:
+                - http
+            security:
+                - jwt_header_Authorization: []
+        delete:
+            tags:
+                - mailing-list
+            summary: delete-groupsio-artifact mailing-list
+            description: Soft delete a GroupsIO subgroup artifact. The artifact is kept with deleted_at and deleted_by and stays indexed, but is hidden from the app; the message it came from is not changed in Groups.io. Deleting an artifact that is already deleted succeeds
+            operationId: mailing-list#delete-groupsio-artifact
+            parameters:
+                - name: subgroup_id
+                  in: path
+                  description: Subgroup ID (GroupsIO group ID)
+                  required: true
+                  type: string
+                - name: artifact_id
+                  in: path
+                  description: Artifact UUID
+                  required: true
+                  type: string
+            responses:
+                "204":
+                    description: No Content response.
+                "400":
+                    description: Bad Request response.
+                    schema:
+                        $ref: '#/definitions/BadRequestError'
+                        required:
+                            - message
+                "404":
+                    description: Not Found response.
+                    schema:
+                        $ref: '#/definitions/NotFoundError'
+                        required:
+                            - message
+                "500":
+                    description: Internal Server Error response.
+                    schema:
+                        $ref: '#/definitions/InternalServerError'
+                        required:
+                            - message
+                "503":
+                    description: Service Unavailable response.
+                    schema:
+                        $ref: '#/definitions/ServiceUnavailableError'
+                        required:
+                            - message
+            schemes:
+                - http
+            security:
+                - jwt_header_Authorization: []
     /groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}/download:
         get:
             tags:
@@ -1662,6 +1767,10 @@ definitions:
                     - 4313954197562039152
                     - 12700800507033891736
                     - 11879126697832757989
+            name:
+                type: string
+                description: Display name set in LFX; when present it is shown instead of the filename or link URL
+                example: Veniam quaerat minus incidunt pariatur ratione.
             project_id:
                 type: string
                 description: LFX project ID
@@ -1711,6 +1820,7 @@ definitions:
                 - 4313954197562039152
                 - 12700800507033891736
                 - 11879126697832757989
+            name: Veniam quaerat minus incidunt pariatur ratione.
             project_id: Ducimus cum dolores amet architecto distinctio.
             s3_key: Aut delectus.
             type: Ut qui libero.
@@ -3358,6 +3468,21 @@ definitions:
             - committee_uid
             - adds
             - removes
+    MailingListUpdateGroupsioArtifactRequestBody:
+        title: MailingListUpdateGroupsioArtifactRequestBody
+        type: object
+        properties:
+            name:
+                type: string
+                description: Display name (1 to 255 characters)
+                example: c
+                pattern: \S
+                minLength: 1
+                maxLength: 255
+        example:
+            name: c
+        required:
+            - name
     MailingListUpdateGroupsioMailingListRequestBody:
         title: MailingListUpdateGroupsioMailingListRequestBody
         type: object

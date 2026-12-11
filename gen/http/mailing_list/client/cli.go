@@ -11,6 +11,7 @@ package client
 import (
 	"encoding/json"
 	"fmt"
+	"unicode/utf8"
 
 	mailinglist "github.com/linuxfoundation/lfx-v2-mailing-list-service/gen/mailing_list"
 	goa "goa.design/goa/v3/pkg"
@@ -1055,6 +1056,76 @@ func BuildGetGroupsioArtifactDownloadPayload(mailingListGetGroupsioArtifactDownl
 		}
 	}
 	v := &mailinglist.GetGroupsioArtifactDownloadPayload{}
+	v.SubgroupID = subgroupID
+	v.ArtifactID = artifactID
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildUpdateGroupsioArtifactPayload builds the payload for the mailing-list
+// update-groupsio-artifact endpoint from CLI flags.
+func BuildUpdateGroupsioArtifactPayload(mailingListUpdateGroupsioArtifactBody string, mailingListUpdateGroupsioArtifactSubgroupID string, mailingListUpdateGroupsioArtifactArtifactID string, mailingListUpdateGroupsioArtifactBearerToken string) (*mailinglist.UpdateGroupsioArtifactPayload, error) {
+	var err error
+	var body UpdateGroupsioArtifactRequestBody
+	{
+		err = json.Unmarshal([]byte(mailingListUpdateGroupsioArtifactBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"name\": \"c\"\n   }'")
+		}
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.name", body.Name, "\\S"))
+		if utf8.RuneCountInString(body.Name) < 1 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.name", body.Name, utf8.RuneCountInString(body.Name), 1, true))
+		}
+		if utf8.RuneCountInString(body.Name) > 255 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.name", body.Name, utf8.RuneCountInString(body.Name), 255, false))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var subgroupID string
+	{
+		subgroupID = mailingListUpdateGroupsioArtifactSubgroupID
+	}
+	var artifactID string
+	{
+		artifactID = mailingListUpdateGroupsioArtifactArtifactID
+	}
+	var bearerToken *string
+	{
+		if mailingListUpdateGroupsioArtifactBearerToken != "" {
+			bearerToken = &mailingListUpdateGroupsioArtifactBearerToken
+		}
+	}
+	v := &mailinglist.UpdateGroupsioArtifactPayload{
+		Name: body.Name,
+	}
+	v.SubgroupID = subgroupID
+	v.ArtifactID = artifactID
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildDeleteGroupsioArtifactPayload builds the payload for the mailing-list
+// delete-groupsio-artifact endpoint from CLI flags.
+func BuildDeleteGroupsioArtifactPayload(mailingListDeleteGroupsioArtifactSubgroupID string, mailingListDeleteGroupsioArtifactArtifactID string, mailingListDeleteGroupsioArtifactBearerToken string) (*mailinglist.DeleteGroupsioArtifactPayload, error) {
+	var subgroupID string
+	{
+		subgroupID = mailingListDeleteGroupsioArtifactSubgroupID
+	}
+	var artifactID string
+	{
+		artifactID = mailingListDeleteGroupsioArtifactArtifactID
+	}
+	var bearerToken *string
+	{
+		if mailingListDeleteGroupsioArtifactBearerToken != "" {
+			bearerToken = &mailingListDeleteGroupsioArtifactBearerToken
+		}
+	}
+	v := &mailinglist.DeleteGroupsioArtifactPayload{}
 	v.SubgroupID = subgroupID
 	v.ArtifactID = artifactID
 	v.BearerToken = bearerToken

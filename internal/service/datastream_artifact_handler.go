@@ -183,6 +183,7 @@ func transformV1ToGroupsIOArtifact(uid string, data map[string]any) *model.Group
 		CommitteeUID:     mapconv.StringVal(data, "committee_id"),
 		Type:             mapconv.StringVal(data, "type"),
 		MediaType:        mapconv.StringVal(data, "media_type"),
+		Name:             mapconv.StringVal(data, "name"),
 		Filename:         mapconv.StringVal(data, "filename"),
 		LinkURL:          mapconv.StringVal(data, "link_url"),
 		DownloadURL:      mapconv.StringVal(data, "download_url"),
@@ -221,5 +222,35 @@ func transformV1ToGroupsIOArtifact(uid string, data map[string]any) *model.Group
 		}
 	}
 
+	// A soft deleted artifact stays indexed with deleted_at set (and the deleted tag); consumers skip it.
+	if ts := mapconv.StringVal(data, "deleted_at"); ts != "" {
+		t, err := time.Parse(time.RFC3339, ts)
+		if err != nil {
+			// Fail closed: an unreadable deleted_at must not turn a deleted artifact into a visible one.
+			slog.Warn("artifact deleted_at is not RFC3339; indexing it as deleted", "uid", uid, "deleted_at", ts)
+			t = artifact.UpdatedAt
+		}
+		artifact.DeletedAt = &t
+	}
+	artifact.DeletedBy = artifactUserFromMap(data, "deleted_by")
+
 	return artifact
+}
+
+// artifactUserFromMap reads the nested user record stored under key, or returns nil when there is none
+// or it carries no values. Only the id and username are kept: the artifact index is readable by every
+// viewer of the list (including public lists), so name, email and profile picture are not indexed.
+func artifactUserFromMap(data map[string]any, key string) *model.ArtifactUser {
+	nested, ok := data[key].(map[string]any)
+	if !ok {
+		return nil
+	}
+	user := &model.ArtifactUser{
+		ID:       mapconv.StringVal(nested, "id"),
+		Username: mapconv.StringVal(nested, "username"),
+	}
+	if *user == (model.ArtifactUser{}) {
+		return nil
+	}
+	return user
 }

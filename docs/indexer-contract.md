@@ -426,6 +426,7 @@ The message is a `GenericFGAMessage` with `object_type: groupsio_mailing_list` a
 | `committee_uid` | string (optional) | v2 UID of the associated committee (resolved from v1 SFID) |
 | `type` | string (optional) | Artifact type (e.g. `file`, `link`) |
 | `media_type` | string (optional) | MIME type of the file |
+| `name` | string (optional) | User-set display name; never replaces `filename`/`link_url` |
 | `filename` | string (optional) | Filename of the artifact |
 | `link_url` | string (optional) | URL for link-type artifacts |
 | `download_url` | string (optional) | Groups.io download URL |
@@ -439,6 +440,8 @@ The message is a `GenericFGAMessage` with `object_type: groupsio_mailing_list` a
 | `description` | string (optional) | Artifact description |
 | `created_by` | object (optional) | User who created the artifact (`id`, `username`, `name`, `email`, `profile_picture`); **not populated by `transformV1ToGroupsIOArtifact`** — omitted from v1-sync payloads |
 | `last_modified_by` | object (optional) | User who last modified the artifact; **not populated by `transformV1ToGroupsIOArtifact`** — omitted from v1-sync payloads |
+| `deleted_at` | timestamp (optional) | Soft-delete time (RFC3339). Soft-deleted artifacts stay indexed; consumers must skip them |
+| `deleted_by` | object (optional) | User who soft-deleted the artifact (`id`, `username` only; name, email and profile picture are deliberately not indexed, since every viewer of a public list can read the index) |
 | `created_at` | timestamp | Creation time (RFC3339) |
 | `updated_at` | timestamp | Last update time (RFC3339) |
 
@@ -451,6 +454,7 @@ The message is a `GenericFGAMessage` with `object_type: groupsio_mailing_list` a
 | `group_id:{value}` | `group_id:118856` | Find artifacts for a Groups.io group |
 | `project_uid:{value}` | `project_uid:bb4ed8c8-...` | Find artifacts for a project |
 | `committee_uid:{value}` | `committee_uid:061a110a-...` | Find artifacts for a committee |
+| `deleted:true` | `deleted:true` | Only on soft-deleted artifacts; lets consumers count them (query has no negative filter) |
 
 > `project_uid` and `committee_uid` tags are only emitted when the value is non-empty.
 
@@ -471,9 +475,9 @@ Artifacts use a typed `IndexingConfig`. No FGA `AccessMessage` is published — 
 
 | Field | Value |
 |---|---|
-| `fulltext` | `filename` (or `link_url`) + ` ` + `description` |
-| `name_and_aliases` | `filename`, `link_url` (non-empty values only) |
-| `sort_name` | `filename` if set, otherwise `link_url` |
+| `fulltext` | display name + ` ` + `description` (display name = `name`, else `filename`, else `link_url`) |
+| `name_and_aliases` | `name`, `filename`, `link_url` (non-empty values only, `name` first) |
+| `sort_name` | display name (`name`, else `filename`, else `link_url`) |
 | `public` | `false` (always) |
 
 ### Parent References

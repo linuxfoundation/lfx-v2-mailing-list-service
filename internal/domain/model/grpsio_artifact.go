@@ -18,6 +18,10 @@ type ArtifactUser struct {
 }
 
 // GroupsIOArtifact represents a GroupsIO subgroup artifact.
+//
+// Name is a display name set in LFX; Filename and LinkURL mirror Groups.io and are never edited.
+// DeletedAt and DeletedBy are set when the artifact is soft deleted in LFX: it stays indexed (tagged
+// DeletedTag) so the record and its history are kept, and consumers must skip it.
 type GroupsIOArtifact struct {
 	ArtifactID          string        `json:"artifact_id"`
 	GroupID             uint64        `json:"group_id"`
@@ -25,6 +29,7 @@ type GroupsIOArtifact struct {
 	CommitteeUID        string        `json:"committee_uid,omitempty"`
 	Type                string        `json:"type,omitempty"`
 	MediaType           string        `json:"media_type,omitempty"`
+	Name                string        `json:"name,omitempty"`
 	Filename            string        `json:"filename,omitempty"`
 	LinkURL             string        `json:"link_url,omitempty"`
 	DownloadURL         string        `json:"download_url,omitempty"`
@@ -38,6 +43,8 @@ type GroupsIOArtifact struct {
 	Description         string        `json:"description,omitempty"`
 	CreatedBy           *ArtifactUser `json:"created_by,omitempty"`
 	LastModifiedBy      *ArtifactUser `json:"last_modified_by,omitempty"`
+	DeletedAt           *time.Time    `json:"deleted_at,omitempty"`
+	DeletedBy           *ArtifactUser `json:"deleted_by,omitempty"`
 	CreatedAt           time.Time     `json:"created_at"`
 	UpdatedAt           time.Time     `json:"updated_at"`
 }
@@ -60,25 +67,18 @@ func (a *GroupsIOArtifact) ParentRefs() []string {
 	return refs
 }
 
-// NameAndAliases returns display names for search (filename or link URL depending on type).
-func (a *GroupsIOArtifact) NameAndAliases() []string {
-	if a == nil {
-		return nil
-	}
-	var names []string
-	if a.Filename != "" {
-		names = append(names, a.Filename)
-	}
-	if a.LinkURL != "" {
-		names = append(names, a.LinkURL)
-	}
-	return names
-}
+// DeletedTag is the tag a soft deleted artifact carries. Live artifacts have no deletion tag, so a
+// query counts the deleted ones with it and subtracts them from the total.
+const DeletedTag = "deleted:true"
 
-// SortName returns the primary sort name for the artifact (filename, falling back to link URL).
-func (a *GroupsIOArtifact) SortName() string {
+// DisplayName returns the name to show for the artifact: the name set in LFX, otherwise the filename,
+// otherwise the link URL.
+func (a *GroupsIOArtifact) DisplayName() string {
 	if a == nil {
 		return ""
+	}
+	if a.Name != "" {
+		return a.Name
 	}
 	if a.Filename != "" {
 		return a.Filename
@@ -86,12 +86,32 @@ func (a *GroupsIOArtifact) SortName() string {
 	return a.LinkURL
 }
 
+// NameAndAliases returns display names for search: the name set in LFX first, then the filename and
+// link URL, so a renamed artifact can still be found by its original name.
+func (a *GroupsIOArtifact) NameAndAliases() []string {
+	if a == nil {
+		return nil
+	}
+	var names []string
+	for _, n := range []string{a.Name, a.Filename, a.LinkURL} {
+		if n != "" {
+			names = append(names, n)
+		}
+	}
+	return names
+}
+
+// SortName returns the primary sort name for the artifact (its display name).
+func (a *GroupsIOArtifact) SortName() string {
+	return a.DisplayName()
+}
+
 // Fulltext returns a concatenated string for full-text search.
 func (a *GroupsIOArtifact) Fulltext() string {
 	if a == nil {
 		return ""
 	}
-	name := a.SortName()
+	name := a.DisplayName()
 	if a.Description == "" {
 		return name
 	}
@@ -119,6 +139,9 @@ func (a *GroupsIOArtifact) Tags() []string {
 	}
 	if a.CommitteeUID != "" {
 		tags = append(tags, fmt.Sprintf("committee_uid:%s", a.CommitteeUID))
+	}
+	if a.DeletedAt != nil {
+		tags = append(tags, DeletedTag)
 	}
 	return tags
 }

@@ -4467,6 +4467,293 @@ func DecodeGetGroupsioArtifactDownloadResponse(decoder func(*http.Response) goah
 	}
 }
 
+// BuildUpdateGroupsioArtifactRequest instantiates a HTTP request object with
+// method and path set to call the "mailing-list" service
+// "update-groupsio-artifact" endpoint
+func (c *Client) BuildUpdateGroupsioArtifactRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		subgroupID string
+		artifactID string
+	)
+	{
+		p, ok := v.(*mailinglist.UpdateGroupsioArtifactPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("mailing-list", "update-groupsio-artifact", "*mailinglist.UpdateGroupsioArtifactPayload", v)
+		}
+		subgroupID = p.SubgroupID
+		artifactID = p.ArtifactID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateGroupsioArtifactMailingListPath(subgroupID, artifactID)}
+	req, err := http.NewRequest("PUT", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("mailing-list", "update-groupsio-artifact", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUpdateGroupsioArtifactRequest returns an encoder for requests sent to
+// the mailing-list update-groupsio-artifact server.
+func EncodeUpdateGroupsioArtifactRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*mailinglist.UpdateGroupsioArtifactPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("mailing-list", "update-groupsio-artifact", "*mailinglist.UpdateGroupsioArtifactPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		body := NewUpdateGroupsioArtifactRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("mailing-list", "update-groupsio-artifact", err)
+		}
+		return nil
+	}
+}
+
+// DecodeUpdateGroupsioArtifactResponse returns a decoder for responses
+// returned by the mailing-list update-groupsio-artifact endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodeUpdateGroupsioArtifactResponse may return the following errors:
+//   - "BadRequest" (type *mailinglist.BadRequestError): http.StatusBadRequest
+//   - "InternalServerError" (type *mailinglist.InternalServerError): http.StatusInternalServerError
+//   - "NotFound" (type *mailinglist.NotFoundError): http.StatusNotFound
+//   - "ServiceUnavailable" (type *mailinglist.ServiceUnavailableError): http.StatusServiceUnavailable
+//   - error: internal error
+func DecodeUpdateGroupsioArtifactResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UpdateGroupsioArtifactResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "update-groupsio-artifact", err)
+			}
+			res := NewUpdateGroupsioArtifactGroupsioArtifactOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UpdateGroupsioArtifactBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "update-groupsio-artifact", err)
+			}
+			err = ValidateUpdateGroupsioArtifactBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-artifact", err)
+			}
+			return nil, NewUpdateGroupsioArtifactBadRequest(&body)
+		case http.StatusInternalServerError:
+			var (
+				body UpdateGroupsioArtifactInternalServerErrorResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "update-groupsio-artifact", err)
+			}
+			err = ValidateUpdateGroupsioArtifactInternalServerErrorResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-artifact", err)
+			}
+			return nil, NewUpdateGroupsioArtifactInternalServerError(&body)
+		case http.StatusNotFound:
+			var (
+				body UpdateGroupsioArtifactNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "update-groupsio-artifact", err)
+			}
+			err = ValidateUpdateGroupsioArtifactNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-artifact", err)
+			}
+			return nil, NewUpdateGroupsioArtifactNotFound(&body)
+		case http.StatusServiceUnavailable:
+			var (
+				body UpdateGroupsioArtifactServiceUnavailableResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "update-groupsio-artifact", err)
+			}
+			err = ValidateUpdateGroupsioArtifactServiceUnavailableResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "update-groupsio-artifact", err)
+			}
+			return nil, NewUpdateGroupsioArtifactServiceUnavailable(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("mailing-list", "update-groupsio-artifact", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildDeleteGroupsioArtifactRequest instantiates a HTTP request object with
+// method and path set to call the "mailing-list" service
+// "delete-groupsio-artifact" endpoint
+func (c *Client) BuildDeleteGroupsioArtifactRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		subgroupID string
+		artifactID string
+	)
+	{
+		p, ok := v.(*mailinglist.DeleteGroupsioArtifactPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("mailing-list", "delete-groupsio-artifact", "*mailinglist.DeleteGroupsioArtifactPayload", v)
+		}
+		subgroupID = p.SubgroupID
+		artifactID = p.ArtifactID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeleteGroupsioArtifactMailingListPath(subgroupID, artifactID)}
+	req, err := http.NewRequest("DELETE", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("mailing-list", "delete-groupsio-artifact", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeDeleteGroupsioArtifactRequest returns an encoder for requests sent to
+// the mailing-list delete-groupsio-artifact server.
+func EncodeDeleteGroupsioArtifactRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*mailinglist.DeleteGroupsioArtifactPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("mailing-list", "delete-groupsio-artifact", "*mailinglist.DeleteGroupsioArtifactPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		return nil
+	}
+}
+
+// DecodeDeleteGroupsioArtifactResponse returns a decoder for responses
+// returned by the mailing-list delete-groupsio-artifact endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodeDeleteGroupsioArtifactResponse may return the following errors:
+//   - "BadRequest" (type *mailinglist.BadRequestError): http.StatusBadRequest
+//   - "InternalServerError" (type *mailinglist.InternalServerError): http.StatusInternalServerError
+//   - "NotFound" (type *mailinglist.NotFoundError): http.StatusNotFound
+//   - "ServiceUnavailable" (type *mailinglist.ServiceUnavailableError): http.StatusServiceUnavailable
+//   - error: internal error
+func DecodeDeleteGroupsioArtifactResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusNoContent:
+			return nil, nil
+		case http.StatusBadRequest:
+			var (
+				body DeleteGroupsioArtifactBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			err = ValidateDeleteGroupsioArtifactBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			return nil, NewDeleteGroupsioArtifactBadRequest(&body)
+		case http.StatusInternalServerError:
+			var (
+				body DeleteGroupsioArtifactInternalServerErrorResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			err = ValidateDeleteGroupsioArtifactInternalServerErrorResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			return nil, NewDeleteGroupsioArtifactInternalServerError(&body)
+		case http.StatusNotFound:
+			var (
+				body DeleteGroupsioArtifactNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			err = ValidateDeleteGroupsioArtifactNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			return nil, NewDeleteGroupsioArtifactNotFound(&body)
+		case http.StatusServiceUnavailable:
+			var (
+				body DeleteGroupsioArtifactServiceUnavailableResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			err = ValidateDeleteGroupsioArtifactServiceUnavailableResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("mailing-list", "delete-groupsio-artifact", err)
+			}
+			return nil, NewDeleteGroupsioArtifactServiceUnavailable(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("mailing-list", "delete-groupsio-artifact", resp.StatusCode, string(body))
+		}
+	}
+}
+
 // unmarshalGroupsioServiceResponseBodyToMailinglistGroupsioService builds a
 // value of type *mailinglist.GroupsioService from a value of type
 // *GroupsioServiceResponseBody.

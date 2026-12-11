@@ -146,6 +146,16 @@ type Service interface {
 	GetGroupsioArtifact(context.Context, *GetGroupsioArtifactPayload) (res *GroupsioArtifact, err error)
 	// Get a presigned S3 download URL for a GroupsIO subgroup artifact
 	GetGroupsioArtifactDownload(context.Context, *GetGroupsioArtifactDownloadPayload) (res *GroupsioArtifactDownload, err error)
+	// Set the display name of a GroupsIO subgroup artifact. This is a targeted
+	// action: only the name LFX shows changes; the filename and link URL stay as
+	// Groups.io has them, and nothing changes in Groups.io. If-Match is not
+	// honored: the rename applies unconditionally (last write wins, no 412 or 428)
+	UpdateGroupsioArtifact(context.Context, *UpdateGroupsioArtifactPayload) (res *GroupsioArtifact, err error)
+	// Soft delete a GroupsIO subgroup artifact. The artifact is kept with
+	// deleted_at and deleted_by and stays indexed, but is hidden from the app; the
+	// message it came from is not changed in Groups.io. Deleting an artifact that
+	// is already deleted succeeds
+	DeleteGroupsioArtifact(context.Context, *DeleteGroupsioArtifactPayload) (err error)
 }
 
 // Auther defines the authorization functions to be implemented by the service.
@@ -168,7 +178,7 @@ const ServiceName = "mailing-list"
 // MethodNames lists the service method names as defined in the design. These
 // are the same values that are set in the endpoint request contexts under the
 // MethodKey key.
-var MethodNames = [31]string{"livez", "readyz", "list-groupsio-services", "create-groupsio-service", "get-groupsio-service", "update-groupsio-service", "delete-groupsio-service", "get-groupsio-service-projects", "find-parent-groupsio-service", "list-groupsio-mailing-lists", "create-groupsio-mailing-list", "get-groupsio-mailing-list", "update-groupsio-mailing-list", "delete-groupsio-mailing-list", "get-groupsio-mailing-list-count", "get-groupsio-mailing-list-member-count", "get-groupsio-mailing-list-sync-diff", "apply-groupsio-mailing-list-sync-diff", "start-groupsio-mailing-list-sync-diff", "get-groupsio-mailing-list-sync-diff-status", "start-groupsio-mailing-list-sync-apply", "get-groupsio-mailing-list-sync-apply-status", "list-groupsio-members", "add-groupsio-member", "get-groupsio-member", "update-groupsio-member", "delete-groupsio-member", "invite-groupsio-members", "check-groupsio-subscriber", "get-groupsio-artifact", "get-groupsio-artifact-download"}
+var MethodNames = [33]string{"livez", "readyz", "list-groupsio-services", "create-groupsio-service", "get-groupsio-service", "update-groupsio-service", "delete-groupsio-service", "get-groupsio-service-projects", "find-parent-groupsio-service", "list-groupsio-mailing-lists", "create-groupsio-mailing-list", "get-groupsio-mailing-list", "update-groupsio-mailing-list", "delete-groupsio-mailing-list", "get-groupsio-mailing-list-count", "get-groupsio-mailing-list-member-count", "get-groupsio-mailing-list-sync-diff", "apply-groupsio-mailing-list-sync-diff", "start-groupsio-mailing-list-sync-diff", "get-groupsio-mailing-list-sync-diff-status", "start-groupsio-mailing-list-sync-apply", "get-groupsio-mailing-list-sync-apply-status", "list-groupsio-members", "add-groupsio-member", "get-groupsio-member", "update-groupsio-member", "delete-groupsio-member", "invite-groupsio-members", "check-groupsio-subscriber", "get-groupsio-artifact", "get-groupsio-artifact-download", "update-groupsio-artifact", "delete-groupsio-artifact"}
 
 // AddGroupsioMemberPayload is the payload type of the mailing-list service
 // add-groupsio-member method.
@@ -278,6 +288,17 @@ type CreateGroupsioServicePayload struct {
 	Prefix *string
 	// Service status
 	Status *string
+}
+
+// DeleteGroupsioArtifactPayload is the payload type of the mailing-list
+// service delete-groupsio-artifact method.
+type DeleteGroupsioArtifactPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// Subgroup ID (GroupsIO group ID)
+	SubgroupID string
+	// Artifact UUID
+	ArtifactID string
 }
 
 // DeleteGroupsioMailingListPayload is the payload type of the mailing-list
@@ -472,6 +493,9 @@ type GroupsioArtifact struct {
 	Type *string
 	// MIME media type
 	MediaType *string
+	// Display name set in LFX; when present it is shown instead of the filename or
+	// link URL
+	Name *string
 	// Filename
 	Filename *string
 	// URL for link-type artifacts
@@ -896,6 +920,19 @@ type StartGroupsioMailingListSyncDiffPayload struct {
 	// "ml_to_c") — only valid when sync_mode is manual or unset; omit to use the
 	// mailing list's configured sync_mode direction
 	Direction *string
+}
+
+// UpdateGroupsioArtifactPayload is the payload type of the mailing-list
+// service update-groupsio-artifact method.
+type UpdateGroupsioArtifactPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// Subgroup ID (GroupsIO group ID)
+	SubgroupID string
+	// Artifact UUID
+	ArtifactID string
+	// Display name (1 to 255 characters)
+	Name string
 }
 
 // UpdateGroupsioMailingListPayload is the payload type of the mailing-list

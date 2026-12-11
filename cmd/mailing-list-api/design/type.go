@@ -505,6 +505,7 @@ var GroupsioArtifactType = dsl.Type("groupsio-artifact", func() {
 	dsl.Attribute("committee_id", dsl.String, "Committee ID")
 	dsl.Attribute("type", dsl.String, "Artifact type (file or link)")
 	dsl.Attribute("media_type", dsl.String, "MIME media type")
+	dsl.Attribute("name", dsl.String, "Display name set in LFX; when present it is shown instead of the filename or link URL")
 	dsl.Attribute("filename", dsl.String, "Filename")
 	dsl.Attribute("link_url", dsl.String, "URL for link-type artifacts")
 	dsl.Attribute("download_url", dsl.String, "Groups.io download URL")

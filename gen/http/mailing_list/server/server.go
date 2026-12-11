@@ -52,6 +52,8 @@ type Server struct {
 	CheckGroupsioSubscriber               http.Handler
 	GetGroupsioArtifact                   http.Handler
 	GetGroupsioArtifactDownload           http.Handler
+	UpdateGroupsioArtifact                http.Handler
+	DeleteGroupsioArtifact                http.Handler
 	GenHTTPOpenapiJSON                    http.Handler
 	GenHTTPOpenapi3JSON                   http.Handler
 	GenHTTPOpenapiYaml                    http.Handler
@@ -136,6 +138,8 @@ func New(
 			{"CheckGroupsioSubscriber", "POST", "/groupsio/checksubscriber"},
 			{"GetGroupsioArtifact", "GET", "/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}"},
 			{"GetGroupsioArtifactDownload", "GET", "/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}/download"},
+			{"UpdateGroupsioArtifact", "PUT", "/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}"},
+			{"DeleteGroupsioArtifact", "DELETE", "/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}"},
 			{"Serve gen/http/openapi.json", "GET", "/_groupsio/openapi.json"},
 			{"Serve gen/http/openapi3.json", "GET", "/_groupsio/openapi3.json"},
 			{"Serve gen/http/openapi.yaml", "GET", "/_groupsio/openapi.yaml"},
@@ -172,6 +176,8 @@ func New(
 		CheckGroupsioSubscriber:               NewCheckGroupsioSubscriberHandler(e.CheckGroupsioSubscriber, mux, decoder, encoder, errhandler, formatter),
 		GetGroupsioArtifact:                   NewGetGroupsioArtifactHandler(e.GetGroupsioArtifact, mux, decoder, encoder, errhandler, formatter),
 		GetGroupsioArtifactDownload:           NewGetGroupsioArtifactDownloadHandler(e.GetGroupsioArtifactDownload, mux, decoder, encoder, errhandler, formatter),
+		UpdateGroupsioArtifact:                NewUpdateGroupsioArtifactHandler(e.UpdateGroupsioArtifact, mux, decoder, encoder, errhandler, formatter),
+		DeleteGroupsioArtifact:                NewDeleteGroupsioArtifactHandler(e.DeleteGroupsioArtifact, mux, decoder, encoder, errhandler, formatter),
 		GenHTTPOpenapiJSON:                    http.FileServer(fileSystemGenHTTPOpenapiJSON),
 		GenHTTPOpenapi3JSON:                   http.FileServer(fileSystemGenHTTPOpenapi3JSON),
 		GenHTTPOpenapiYaml:                    http.FileServer(fileSystemGenHTTPOpenapiYaml),
@@ -215,6 +221,8 @@ func (s *Server) Use(m func(http.Handler) http.Handler) {
 	s.CheckGroupsioSubscriber = m(s.CheckGroupsioSubscriber)
 	s.GetGroupsioArtifact = m(s.GetGroupsioArtifact)
 	s.GetGroupsioArtifactDownload = m(s.GetGroupsioArtifactDownload)
+	s.UpdateGroupsioArtifact = m(s.UpdateGroupsioArtifact)
+	s.DeleteGroupsioArtifact = m(s.DeleteGroupsioArtifact)
 }
 
 // MethodNames returns the methods served.
@@ -253,6 +261,8 @@ func Mount(mux goahttp.Muxer, h *Server) {
 	MountCheckGroupsioSubscriberHandler(mux, h.CheckGroupsioSubscriber)
 	MountGetGroupsioArtifactHandler(mux, h.GetGroupsioArtifact)
 	MountGetGroupsioArtifactDownloadHandler(mux, h.GetGroupsioArtifactDownload)
+	MountUpdateGroupsioArtifactHandler(mux, h.UpdateGroupsioArtifact)
+	MountDeleteGroupsioArtifactHandler(mux, h.DeleteGroupsioArtifact)
 	MountGenHTTPOpenapiJSON(mux, http.StripPrefix("/_groupsio", h.GenHTTPOpenapiJSON))
 	MountGenHTTPOpenapi3JSON(mux, http.StripPrefix("/_groupsio", h.GenHTTPOpenapi3JSON))
 	MountGenHTTPOpenapiYaml(mux, http.StripPrefix("/_groupsio", h.GenHTTPOpenapiYaml))
@@ -1898,6 +1908,114 @@ func NewGetGroupsioArtifactDownloadHandler(
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
 		ctx = context.WithValue(ctx, goa.MethodKey, "get-groupsio-artifact-download")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "mailing-list")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountUpdateGroupsioArtifactHandler configures the mux to serve the
+// "mailing-list" service "update-groupsio-artifact" endpoint.
+func MountUpdateGroupsioArtifactHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("PUT", "/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}", f)
+}
+
+// NewUpdateGroupsioArtifactHandler creates a HTTP handler which loads the HTTP
+// request and calls the "mailing-list" service "update-groupsio-artifact"
+// endpoint.
+func NewUpdateGroupsioArtifactHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeUpdateGroupsioArtifactRequest(mux, decoder)
+		encodeResponse = EncodeUpdateGroupsioArtifactResponse(encoder)
+		encodeError    = EncodeUpdateGroupsioArtifactError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "update-groupsio-artifact")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "mailing-list")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountDeleteGroupsioArtifactHandler configures the mux to serve the
+// "mailing-list" service "delete-groupsio-artifact" endpoint.
+func MountDeleteGroupsioArtifactHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("DELETE", "/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}", f)
+}
+
+// NewDeleteGroupsioArtifactHandler creates a HTTP handler which loads the HTTP
+// request and calls the "mailing-list" service "delete-groupsio-artifact"
+// endpoint.
+func NewDeleteGroupsioArtifactHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeDeleteGroupsioArtifactRequest(mux, decoder)
+		encodeResponse = EncodeDeleteGroupsioArtifactResponse(encoder)
+		encodeError    = EncodeDeleteGroupsioArtifactError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "delete-groupsio-artifact")
 		ctx = context.WithValue(ctx, goa.ServiceKey, "mailing-list")
 		payload, err := decodeRequest(r)
 		if err != nil {

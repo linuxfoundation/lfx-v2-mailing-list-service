@@ -13,6 +13,7 @@ type GroupsIOReaderWriter interface {
 	GroupsIOMailingListMemberReader
 	GroupsIOMailingListMemberWriter
 	GroupsIOArtifactReader
+	GroupsIOArtifactWriter
 	InviteAcceptanceClient
 	ITXSyncClient
 }

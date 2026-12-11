@@ -184,3 +184,68 @@ func TestHandleDataStreamArtifactDelete_TombstoneFailure_NAK(t *testing.T) {
 		})
 	}
 }
+
+// artifactIndexerMessage runs an artifact update through the handler with the parent mailing list known
+// and returns the indexer message it published.
+func artifactIndexerMessage(t *testing.T, data map[string]any) *model.IndexerMessage {
+	t.Helper()
+	m := mock.NewFakeMappingStore()
+	m.Set(fmt.Sprintf("%s.42", constants.KVMappingPrefixSubgroupByGroupID), "ml-uid-123")
+	pub := &mock.SpyMessagePublisher{}
+
+	nak := HandleDataStreamArtifactUpdate(context.Background(), "art-1", data, pub, m)
+
+	require.False(t, nak)
+	require.Len(t, pub.IndexerCalls, 1)
+	msg, ok := pub.IndexerCalls[0].Message.(*model.IndexerMessage)
+	require.True(t, ok, "published message should be *model.IndexerMessage")
+	return msg
+}
+
+func TestHandleDataStreamArtifactUpdate_RenamedArtifactIsIndexedUnderItsName(t *testing.T) {
+	msg := artifactIndexerMessage(t, map[string]any{"group_id": float64(42), "filename": "minutes.pdf", "name": "Agenda"})
+
+	data, ok := msg.Data.(map[string]any)
+	require.True(t, ok)
+	assert.Equal(t, "Agenda", data["name"])
+	assert.Equal(t, "minutes.pdf", data["filename"], "the original filename is kept")
+	assert.Equal(t, "Agenda", msg.IndexingConfig.SortName)
+	assert.Equal(t, []string{"Agenda", "minutes.pdf"}, msg.IndexingConfig.NameAndAliases)
+	assert.NotContains(t, msg.Tags, model.DeletedTag)
+}
+
+func TestHandleDataStreamArtifactUpdate_SoftDeletedArtifactStaysIndexedAndTagged(t *testing.T) {
+	msg := artifactIndexerMessage(t, map[string]any{
+		"group_id":   float64(42),
+		"filename":   "minutes.pdf",
+		"deleted_at": "2026-12-09T10:00:00Z",
+		"deleted_by": map[string]any{"id": "u1", "username": "writer", "email": "writer@example.org"},
+	})
+
+	assert.NotEqual(t, model.ActionDeleted, msg.Action, "a soft delete is an update: the artifact is not removed from the index")
+	assert.Contains(t, msg.Tags, "deleted:true")
+	assert.Contains(t, msg.IndexingConfig.Tags, "deleted:true")
+	assert.Equal(t, "groupsio_mailing_list:ml-uid-123", msg.IndexingConfig.AccessCheckObject, "access is unchanged")
+	data, ok := msg.Data.(map[string]any)
+	require.True(t, ok)
+	assert.Equal(t, "2026-12-09T10:00:00Z", data["deleted_at"])
+	assert.Equal(t, map[string]any{"id": "u1", "username": "writer"}, data["deleted_by"], "the email is not indexed")
+}
+
+func TestHandleDataStreamArtifactUpdate_UnparsableDeletedAtIsStillADelete(t *testing.T) {
+	msg := artifactIndexerMessage(t, map[string]any{"group_id": float64(42), "deleted_at": "not a date"})
+
+	assert.Contains(t, msg.Tags, model.DeletedTag, "an unreadable deleted_at fails closed")
+}
+
+func TestArtifactUserFromMap(t *testing.T) {
+	t.Run("reads the nested user", func(t *testing.T) {
+		got := artifactUserFromMap(map[string]any{"deleted_by": map[string]any{"id": "1", "username": "writer", "name": "A Writer", "email": "w@example.org", "profile_picture": "p"}}, "deleted_by")
+		assert.Equal(t, &model.ArtifactUser{ID: "1", Username: "writer"}, got, "only id and username are kept")
+	})
+	t.Run("nil when the key is absent, not a map, or carries no values", func(t *testing.T) {
+		assert.Nil(t, artifactUserFromMap(map[string]any{}, "deleted_by"))
+		assert.Nil(t, artifactUserFromMap(map[string]any{"deleted_by": "writer"}, "deleted_by"))
+		assert.Nil(t, artifactUserFromMap(map[string]any{"deleted_by": map[string]any{"username": ""}}, "deleted_by"))
+	})
+}

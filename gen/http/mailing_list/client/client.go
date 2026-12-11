@@ -140,6 +140,14 @@ type Client struct {
 	// the get-groupsio-artifact-download endpoint.
 	GetGroupsioArtifactDownloadDoer goahttp.Doer
 
+	// UpdateGroupsioArtifact Doer is the HTTP client used to make requests to the
+	// update-groupsio-artifact endpoint.
+	UpdateGroupsioArtifactDoer goahttp.Doer
+
+	// DeleteGroupsioArtifact Doer is the HTTP client used to make requests to the
+	// delete-groupsio-artifact endpoint.
+	DeleteGroupsioArtifactDoer goahttp.Doer
+
 	// RestoreResponseBody controls whether the response bodies are reset after
 	// decoding so they can be read again.
 	RestoreResponseBody bool
@@ -191,6 +199,8 @@ func NewClient(
 		CheckGroupsioSubscriberDoer:               doer,
 		GetGroupsioArtifactDoer:                   doer,
 		GetGroupsioArtifactDownloadDoer:           doer,
+		UpdateGroupsioArtifactDoer:                doer,
+		DeleteGroupsioArtifactDoer:                doer,
 		RestoreResponseBody:                       restoreBody,
 		scheme:                                    scheme,
 		host:                                      host,
@@ -934,6 +944,54 @@ func (c *Client) GetGroupsioArtifactDownload() goa.Endpoint {
 		resp, err := c.GetGroupsioArtifactDownloadDoer.Do(req)
 		if err != nil {
 			return nil, goahttp.ErrRequestError("mailing-list", "get-groupsio-artifact-download", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UpdateGroupsioArtifact returns an endpoint that makes HTTP requests to the
+// mailing-list service update-groupsio-artifact server.
+func (c *Client) UpdateGroupsioArtifact() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUpdateGroupsioArtifactRequest(c.encoder)
+		decodeResponse = DecodeUpdateGroupsioArtifactResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUpdateGroupsioArtifactRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UpdateGroupsioArtifactDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("mailing-list", "update-groupsio-artifact", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// DeleteGroupsioArtifact returns an endpoint that makes HTTP requests to the
+// mailing-list service delete-groupsio-artifact server.
+func (c *Client) DeleteGroupsioArtifact() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeDeleteGroupsioArtifactRequest(c.encoder)
+		decodeResponse = DecodeDeleteGroupsioArtifactResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildDeleteGroupsioArtifactRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.DeleteGroupsioArtifactDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("mailing-list", "delete-groupsio-artifact", err)
 		}
 		return decodeResponse(resp)
 	}

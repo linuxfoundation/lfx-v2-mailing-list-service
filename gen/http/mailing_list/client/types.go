@@ -205,6 +205,13 @@ type CheckGroupsioSubscriberRequestBody struct {
 	SubgroupID string `form:"subgroup_id" json:"subgroup_id" xml:"subgroup_id"`
 }
 
+// UpdateGroupsioArtifactRequestBody is the type of the "mailing-list" service
+// "update-groupsio-artifact" endpoint HTTP request body.
+type UpdateGroupsioArtifactRequestBody struct {
+	// Display name (1 to 255 characters)
+	Name string `form:"name" json:"name" xml:"name"`
+}
+
 // ListGroupsioServicesResponseBody is the type of the "mailing-list" service
 // "list-groupsio-services" endpoint HTTP response body.
 type ListGroupsioServicesResponseBody struct {
@@ -596,6 +603,9 @@ type GetGroupsioArtifactResponseBody struct {
 	Type *string `form:"type,omitempty" json:"type,omitempty" xml:"type,omitempty"`
 	// MIME media type
 	MediaType *string `form:"media_type,omitempty" json:"media_type,omitempty" xml:"media_type,omitempty"`
+	// Display name set in LFX; when present it is shown instead of the filename or
+	// link URL
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 	// Filename
 	Filename *string `form:"filename,omitempty" json:"filename,omitempty" xml:"filename,omitempty"`
 	// URL for link-type artifacts
@@ -633,6 +643,56 @@ type GetGroupsioArtifactResponseBody struct {
 type GetGroupsioArtifactDownloadResponseBody struct {
 	// Presigned S3 download URL (expires in 15 minutes)
 	URL *string `form:"url,omitempty" json:"url,omitempty" xml:"url,omitempty"`
+}
+
+// UpdateGroupsioArtifactResponseBody is the type of the "mailing-list" service
+// "update-groupsio-artifact" endpoint HTTP response body.
+type UpdateGroupsioArtifactResponseBody struct {
+	// Artifact UUID
+	ArtifactID *string `form:"artifact_id,omitempty" json:"artifact_id,omitempty" xml:"artifact_id,omitempty"`
+	// GroupsIO group ID
+	GroupID *uint64 `form:"group_id,omitempty" json:"group_id,omitempty" xml:"group_id,omitempty"`
+	// LFX project ID
+	ProjectID *string `form:"project_id,omitempty" json:"project_id,omitempty" xml:"project_id,omitempty"`
+	// Committee ID
+	CommitteeID *string `form:"committee_id,omitempty" json:"committee_id,omitempty" xml:"committee_id,omitempty"`
+	// Artifact type (file or link)
+	Type *string `form:"type,omitempty" json:"type,omitempty" xml:"type,omitempty"`
+	// MIME media type
+	MediaType *string `form:"media_type,omitempty" json:"media_type,omitempty" xml:"media_type,omitempty"`
+	// Display name set in LFX; when present it is shown instead of the filename or
+	// link URL
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// Filename
+	Filename *string `form:"filename,omitempty" json:"filename,omitempty" xml:"filename,omitempty"`
+	// URL for link-type artifacts
+	LinkURL *string `form:"link_url,omitempty" json:"link_url,omitempty" xml:"link_url,omitempty"`
+	// Groups.io download URL
+	DownloadURL *string `form:"download_url,omitempty" json:"download_url,omitempty" xml:"download_url,omitempty"`
+	// S3 object key
+	S3Key *string `form:"s3_key,omitempty" json:"s3_key,omitempty" xml:"s3_key,omitempty"`
+	// Whether the file has been uploaded to S3
+	FileUploaded *bool `form:"file_uploaded,omitempty" json:"file_uploaded,omitempty" xml:"file_uploaded,omitempty"`
+	// S3 upload status
+	FileUploadStatus *string `form:"file_upload_status,omitempty" json:"file_upload_status,omitempty" xml:"file_upload_status,omitempty"`
+	// Timestamp when the file was uploaded
+	FileUploadedAt *string `form:"file_uploaded_at,omitempty" json:"file_uploaded_at,omitempty" xml:"file_uploaded_at,omitempty"`
+	// Groups.io message IDs referencing this artifact
+	MessageIds []uint64 `form:"message_ids,omitempty" json:"message_ids,omitempty" xml:"message_ids,omitempty"`
+	// Timestamp of most recent referencing message
+	LastPostedAt *string `form:"last_posted_at,omitempty" json:"last_posted_at,omitempty" xml:"last_posted_at,omitempty"`
+	// Most recent referencing message ID
+	LastPostedMessageID *uint64 `form:"last_posted_message_id,omitempty" json:"last_posted_message_id,omitempty" xml:"last_posted_message_id,omitempty"`
+	// Artifact description
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// User who created the artifact
+	CreatedBy *GroupsioArtifactUserResponseBody `form:"created_by,omitempty" json:"created_by,omitempty" xml:"created_by,omitempty"`
+	// User who last modified the artifact
+	LastModifiedBy *GroupsioArtifactUserResponseBody `form:"last_modified_by,omitempty" json:"last_modified_by,omitempty" xml:"last_modified_by,omitempty"`
+	// Creation timestamp
+	CreatedAt *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
+	// Last update timestamp
+	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
 }
 
 // ReadyzServiceUnavailableResponseBody is the type of the "mailing-list"
@@ -1591,6 +1651,70 @@ type GetGroupsioArtifactDownloadServiceUnavailableResponseBody struct {
 	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
 
+// UpdateGroupsioArtifactBadRequestResponseBody is the type of the
+// "mailing-list" service "update-groupsio-artifact" endpoint HTTP response
+// body for the "BadRequest" error.
+type UpdateGroupsioArtifactBadRequestResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// UpdateGroupsioArtifactInternalServerErrorResponseBody is the type of the
+// "mailing-list" service "update-groupsio-artifact" endpoint HTTP response
+// body for the "InternalServerError" error.
+type UpdateGroupsioArtifactInternalServerErrorResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// UpdateGroupsioArtifactNotFoundResponseBody is the type of the "mailing-list"
+// service "update-groupsio-artifact" endpoint HTTP response body for the
+// "NotFound" error.
+type UpdateGroupsioArtifactNotFoundResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// UpdateGroupsioArtifactServiceUnavailableResponseBody is the type of the
+// "mailing-list" service "update-groupsio-artifact" endpoint HTTP response
+// body for the "ServiceUnavailable" error.
+type UpdateGroupsioArtifactServiceUnavailableResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// DeleteGroupsioArtifactBadRequestResponseBody is the type of the
+// "mailing-list" service "delete-groupsio-artifact" endpoint HTTP response
+// body for the "BadRequest" error.
+type DeleteGroupsioArtifactBadRequestResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// DeleteGroupsioArtifactInternalServerErrorResponseBody is the type of the
+// "mailing-list" service "delete-groupsio-artifact" endpoint HTTP response
+// body for the "InternalServerError" error.
+type DeleteGroupsioArtifactInternalServerErrorResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// DeleteGroupsioArtifactNotFoundResponseBody is the type of the "mailing-list"
+// service "delete-groupsio-artifact" endpoint HTTP response body for the
+// "NotFound" error.
+type DeleteGroupsioArtifactNotFoundResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// DeleteGroupsioArtifactServiceUnavailableResponseBody is the type of the
+// "mailing-list" service "delete-groupsio-artifact" endpoint HTTP response
+// body for the "ServiceUnavailable" error.
+type DeleteGroupsioArtifactServiceUnavailableResponseBody struct {
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
 // GroupsioServiceResponseBody is used to define fields on response body types.
 type GroupsioServiceResponseBody struct {
 	// Service ID
@@ -2037,6 +2161,16 @@ func NewCheckGroupsioSubscriberRequestBody(p *mailinglist.CheckGroupsioSubscribe
 	body := &CheckGroupsioSubscriberRequestBody{
 		Email:      p.Email,
 		SubgroupID: p.SubgroupID,
+	}
+	return body
+}
+
+// NewUpdateGroupsioArtifactRequestBody builds the HTTP request body from the
+// payload of the "update-groupsio-artifact" endpoint of the "mailing-list"
+// service.
+func NewUpdateGroupsioArtifactRequestBody(p *mailinglist.UpdateGroupsioArtifactPayload) *UpdateGroupsioArtifactRequestBody {
+	body := &UpdateGroupsioArtifactRequestBody{
+		Name: p.Name,
 	}
 	return body
 }
@@ -3696,6 +3830,7 @@ func NewGetGroupsioArtifactGroupsioArtifactOK(body *GetGroupsioArtifactResponseB
 		CommitteeID:         body.CommitteeID,
 		Type:                body.Type,
 		MediaType:           body.MediaType,
+		Name:                body.Name,
 		Filename:            body.Filename,
 		LinkURL:             body.LinkURL,
 		DownloadURL:         body.DownloadURL,
@@ -3789,6 +3924,126 @@ func NewGetGroupsioArtifactDownloadNotFound(body *GetGroupsioArtifactDownloadNot
 // NewGetGroupsioArtifactDownloadServiceUnavailable builds a mailing-list
 // service get-groupsio-artifact-download endpoint ServiceUnavailable error.
 func NewGetGroupsioArtifactDownloadServiceUnavailable(body *GetGroupsioArtifactDownloadServiceUnavailableResponseBody) *mailinglist.ServiceUnavailableError {
+	v := &mailinglist.ServiceUnavailableError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewUpdateGroupsioArtifactGroupsioArtifactOK builds a "mailing-list" service
+// "update-groupsio-artifact" endpoint result from a HTTP "OK" response.
+func NewUpdateGroupsioArtifactGroupsioArtifactOK(body *UpdateGroupsioArtifactResponseBody) *mailinglist.GroupsioArtifact {
+	v := &mailinglist.GroupsioArtifact{
+		ArtifactID:          body.ArtifactID,
+		GroupID:             body.GroupID,
+		ProjectID:           body.ProjectID,
+		CommitteeID:         body.CommitteeID,
+		Type:                body.Type,
+		MediaType:           body.MediaType,
+		Name:                body.Name,
+		Filename:            body.Filename,
+		LinkURL:             body.LinkURL,
+		DownloadURL:         body.DownloadURL,
+		S3Key:               body.S3Key,
+		FileUploaded:        body.FileUploaded,
+		FileUploadStatus:    body.FileUploadStatus,
+		FileUploadedAt:      body.FileUploadedAt,
+		LastPostedAt:        body.LastPostedAt,
+		LastPostedMessageID: body.LastPostedMessageID,
+		Description:         body.Description,
+		CreatedAt:           body.CreatedAt,
+		UpdatedAt:           body.UpdatedAt,
+	}
+	if body.MessageIds != nil {
+		v.MessageIds = make([]uint64, len(body.MessageIds))
+		for i, val := range body.MessageIds {
+			v.MessageIds[i] = val
+		}
+	}
+	if body.CreatedBy != nil {
+		v.CreatedBy = unmarshalGroupsioArtifactUserResponseBodyToMailinglistGroupsioArtifactUser(body.CreatedBy)
+	}
+	if body.LastModifiedBy != nil {
+		v.LastModifiedBy = unmarshalGroupsioArtifactUserResponseBodyToMailinglistGroupsioArtifactUser(body.LastModifiedBy)
+	}
+
+	return v
+}
+
+// NewUpdateGroupsioArtifactBadRequest builds a mailing-list service
+// update-groupsio-artifact endpoint BadRequest error.
+func NewUpdateGroupsioArtifactBadRequest(body *UpdateGroupsioArtifactBadRequestResponseBody) *mailinglist.BadRequestError {
+	v := &mailinglist.BadRequestError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewUpdateGroupsioArtifactInternalServerError builds a mailing-list service
+// update-groupsio-artifact endpoint InternalServerError error.
+func NewUpdateGroupsioArtifactInternalServerError(body *UpdateGroupsioArtifactInternalServerErrorResponseBody) *mailinglist.InternalServerError {
+	v := &mailinglist.InternalServerError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewUpdateGroupsioArtifactNotFound builds a mailing-list service
+// update-groupsio-artifact endpoint NotFound error.
+func NewUpdateGroupsioArtifactNotFound(body *UpdateGroupsioArtifactNotFoundResponseBody) *mailinglist.NotFoundError {
+	v := &mailinglist.NotFoundError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewUpdateGroupsioArtifactServiceUnavailable builds a mailing-list service
+// update-groupsio-artifact endpoint ServiceUnavailable error.
+func NewUpdateGroupsioArtifactServiceUnavailable(body *UpdateGroupsioArtifactServiceUnavailableResponseBody) *mailinglist.ServiceUnavailableError {
+	v := &mailinglist.ServiceUnavailableError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewDeleteGroupsioArtifactBadRequest builds a mailing-list service
+// delete-groupsio-artifact endpoint BadRequest error.
+func NewDeleteGroupsioArtifactBadRequest(body *DeleteGroupsioArtifactBadRequestResponseBody) *mailinglist.BadRequestError {
+	v := &mailinglist.BadRequestError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewDeleteGroupsioArtifactInternalServerError builds a mailing-list service
+// delete-groupsio-artifact endpoint InternalServerError error.
+func NewDeleteGroupsioArtifactInternalServerError(body *DeleteGroupsioArtifactInternalServerErrorResponseBody) *mailinglist.InternalServerError {
+	v := &mailinglist.InternalServerError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewDeleteGroupsioArtifactNotFound builds a mailing-list service
+// delete-groupsio-artifact endpoint NotFound error.
+func NewDeleteGroupsioArtifactNotFound(body *DeleteGroupsioArtifactNotFoundResponseBody) *mailinglist.NotFoundError {
+	v := &mailinglist.NotFoundError{
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewDeleteGroupsioArtifactServiceUnavailable builds a mailing-list service
+// delete-groupsio-artifact endpoint ServiceUnavailable error.
+func NewDeleteGroupsioArtifactServiceUnavailable(body *DeleteGroupsioArtifactServiceUnavailableResponseBody) *mailinglist.ServiceUnavailableError {
 	v := &mailinglist.ServiceUnavailableError{
 		Message: *body.Message,
 	}
@@ -5304,6 +5559,82 @@ func ValidateGetGroupsioArtifactDownloadNotFoundResponseBody(body *GetGroupsioAr
 // validations defined on
 // get-groupsio-artifact-download_ServiceUnavailable_response_body
 func ValidateGetGroupsioArtifactDownloadServiceUnavailableResponseBody(body *GetGroupsioArtifactDownloadServiceUnavailableResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateUpdateGroupsioArtifactBadRequestResponseBody runs the validations
+// defined on update-groupsio-artifact_BadRequest_response_body
+func ValidateUpdateGroupsioArtifactBadRequestResponseBody(body *UpdateGroupsioArtifactBadRequestResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateUpdateGroupsioArtifactInternalServerErrorResponseBody runs the
+// validations defined on
+// update-groupsio-artifact_InternalServerError_response_body
+func ValidateUpdateGroupsioArtifactInternalServerErrorResponseBody(body *UpdateGroupsioArtifactInternalServerErrorResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateUpdateGroupsioArtifactNotFoundResponseBody runs the validations
+// defined on update-groupsio-artifact_NotFound_response_body
+func ValidateUpdateGroupsioArtifactNotFoundResponseBody(body *UpdateGroupsioArtifactNotFoundResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateUpdateGroupsioArtifactServiceUnavailableResponseBody runs the
+// validations defined on
+// update-groupsio-artifact_ServiceUnavailable_response_body
+func ValidateUpdateGroupsioArtifactServiceUnavailableResponseBody(body *UpdateGroupsioArtifactServiceUnavailableResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateDeleteGroupsioArtifactBadRequestResponseBody runs the validations
+// defined on delete-groupsio-artifact_BadRequest_response_body
+func ValidateDeleteGroupsioArtifactBadRequestResponseBody(body *DeleteGroupsioArtifactBadRequestResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateDeleteGroupsioArtifactInternalServerErrorResponseBody runs the
+// validations defined on
+// delete-groupsio-artifact_InternalServerError_response_body
+func ValidateDeleteGroupsioArtifactInternalServerErrorResponseBody(body *DeleteGroupsioArtifactInternalServerErrorResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateDeleteGroupsioArtifactNotFoundResponseBody runs the validations
+// defined on delete-groupsio-artifact_NotFound_response_body
+func ValidateDeleteGroupsioArtifactNotFoundResponseBody(body *DeleteGroupsioArtifactNotFoundResponseBody) (err error) {
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateDeleteGroupsioArtifactServiceUnavailableResponseBody runs the
+// validations defined on
+// delete-groupsio-artifact_ServiceUnavailable_response_body
+func ValidateDeleteGroupsioArtifactServiceUnavailableResponseBody(body *DeleteGroupsioArtifactServiceUnavailableResponseBody) (err error) {
 	if body.Message == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
 	}
