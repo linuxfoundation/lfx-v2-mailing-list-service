@@ -22,7 +22,7 @@ HELM_NAMESPACE=lfx
 HELM_VALUES_FILE=./charts/lfx-v2-mailing-list-service/values.local.yaml
 
 # Go
-GO_VERSION := 1.27.4
+GO_VERSION := 1.27.5
 GOOS := linux
 GOARCH := amd64
 
