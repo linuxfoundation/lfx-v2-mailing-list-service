@@ -65,7 +65,8 @@ func Int64Ptr(data map[string]any, key string) *int64 {
 
 // Uint64SliceVal extracts a []uint64 from data[key].
 // Accepts a JSON array whose items are whole non-negative numbers (float64) or
-// their string representations; items that are neither are skipped.
+// their string representations; items that are neither, or that do not fit in a
+// uint64, are skipped.
 // Returns nil if the key is absent, is not an array, or yields no values.
 func Uint64SliceVal(data map[string]any, key string) []uint64 {
 	items, ok := data[key].([]any)
@@ -76,7 +77,7 @@ func Uint64SliceVal(data map[string]any, key string) []uint64 {
 	for _, item := range items {
 		switch t := item.(type) {
 		case float64:
-			if t >= 0 && t == math.Trunc(t) {
+			if t >= 0 && t < 0x1p64 && t == math.Trunc(t) {
 				out = append(out, uint64(t))
 			}
 		case string:

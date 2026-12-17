@@ -88,6 +88,8 @@ func TestUint64SliceVal(t *testing.T) {
 		{"mixed numbers and strings", map[string]any{"k": []any{float64(1), "2"}}, "k", []uint64{1, 2}},
 		{"large id keeps precision it can", map[string]any{"k": []any{float64(9007199254740991)}}, "k", []uint64{9007199254740991}},
 		{"unusable items are skipped", map[string]any{"k": []any{float64(-1), float64(1.5), "x", true, nil, float64(4)}}, "k", []uint64{4}},
+		{"numbers beyond uint64 are skipped", map[string]any{"k": []any{float64(1e20), float64(18446744073709551616), float64(5)}}, "k", []uint64{5}},
+		{"strings beyond uint64 are skipped", map[string]any{"k": []any{"18446744073709551616", "6"}}, "k", []uint64{6}},
 		{"nothing usable", map[string]any{"k": []any{"x", float64(-2)}}, "k", nil},
 		{"empty array", map[string]any{"k": []any{}}, "k", nil},
 		{"not an array", map[string]any{"k": float64(5)}, "k", nil},
