@@ -238,6 +238,30 @@ func TestHandleDataStreamArtifactUpdate_UnparsableDeletedAtIsStillADelete(t *tes
 	assert.Contains(t, msg.Tags, model.DeletedTag, "an unreadable deleted_at fails closed")
 }
 
+func TestHandleDataStreamArtifactUpdate_MessageIDsAreIndexed(t *testing.T) {
+	msg := artifactIndexerMessage(t, map[string]any{
+		"group_id":               float64(42),
+		"filename":               "deck.pdf",
+		"message_ids":            []any{float64(1001), float64(1002)},
+		"last_posted_message_id": float64(1002),
+	})
+
+	data, ok := msg.Data.(map[string]any)
+	require.True(t, ok)
+	// The indexed document is JSON, so the IDs read back as numbers.
+	assert.Equal(t, []any{float64(1001), float64(1002)}, data["message_ids"])
+	assert.Equal(t, float64(1002), data["last_posted_message_id"])
+}
+
+func TestHandleDataStreamArtifactUpdate_NoMessageIDsStaysOmitted(t *testing.T) {
+	msg := artifactIndexerMessage(t, map[string]any{"group_id": float64(42), "filename": "deck.pdf", "last_posted_message_id": float64(0)})
+
+	data, ok := msg.Data.(map[string]any)
+	require.True(t, ok)
+	assert.NotContains(t, data, "message_ids")
+	assert.NotContains(t, data, "last_posted_message_id", "a zero ID is not a message")
+}
+
 func TestArtifactUserFromMap(t *testing.T) {
 	t.Run("reads the nested user", func(t *testing.T) {
 		got := artifactUserFromMap(map[string]any{"deleted_by": map[string]any{"id": "1", "username": "writer", "name": "A Writer", "email": "w@example.org", "profile_picture": "p"}}, "deleted_by")

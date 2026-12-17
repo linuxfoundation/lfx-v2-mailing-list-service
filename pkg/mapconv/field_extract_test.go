@@ -75,3 +75,28 @@ func TestStringSliceVal(t *testing.T) {
 		})
 	}
 }
+
+func TestUint64SliceVal(t *testing.T) {
+	tests := []struct {
+		name     string
+		data     map[string]any
+		key      string
+		expected []uint64
+	}{
+		{"array of numbers", map[string]any{"k": []any{float64(1), float64(22), float64(333)}}, "k", []uint64{1, 22, 333}},
+		{"array of numeric strings", map[string]any{"k": []any{"7", "8"}}, "k", []uint64{7, 8}},
+		{"mixed numbers and strings", map[string]any{"k": []any{float64(1), "2"}}, "k", []uint64{1, 2}},
+		{"large id keeps precision it can", map[string]any{"k": []any{float64(9007199254740991)}}, "k", []uint64{9007199254740991}},
+		{"unusable items are skipped", map[string]any{"k": []any{float64(-1), float64(1.5), "x", true, nil, float64(4)}}, "k", []uint64{4}},
+		{"nothing usable", map[string]any{"k": []any{"x", float64(-2)}}, "k", nil},
+		{"empty array", map[string]any{"k": []any{}}, "k", nil},
+		{"not an array", map[string]any{"k": float64(5)}, "k", nil},
+		{"nil value", map[string]any{"k": nil}, "k", nil},
+		{"missing key", map[string]any{}, "k", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.expected, mapconv.Uint64SliceVal(tt.data, tt.key))
+		})
+	}
+}

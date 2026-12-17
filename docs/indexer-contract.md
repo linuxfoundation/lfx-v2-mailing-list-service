@@ -434,9 +434,9 @@ The message is a `GenericFGAMessage` with `object_type: groupsio_mailing_list` a
 | `file_uploaded` | bool (optional) | Whether the file has been uploaded; omitted for link-type artifacts |
 | `file_upload_status` | string (optional) | Upload status (e.g. `completed`) |
 | `file_uploaded_at` | timestamp (optional) | When the file was uploaded |
-| `message_ids` | []uint64 (optional) | IDs of associated Groups.io messages; **not populated by `transformV1ToGroupsIOArtifact`** — omitted from v1-sync payloads |
+| `message_ids` | []uint64 (optional) | Groups.io message IDs that carried this artifact, oldest first as v1 records them. Each is the `message_id` of a `groupsio_mailing_list_message` document, which holds the subject, sender, send time and `msg_num`/`group_name`/`group_domain` needed to build the message link; omitted when v1 has none |
 | `last_posted_at` | timestamp (optional) | When the artifact was last posted |
-| `last_posted_message_id` | uint64 (optional) | ID of the last posted message; **not populated by `transformV1ToGroupsIOArtifact`** — omitted from v1-sync payloads |
+| `last_posted_message_id` | uint64 (optional) | `message_id` of the most recent message that carried the artifact; omitted when v1 has none |
 | `description` | string (optional) | Artifact description |
 | `created_by` | object (optional) | User who created the artifact (`id`, `username`, `name`, `email`, `profile_picture`); **not populated by `transformV1ToGroupsIOArtifact`** — omitted from v1-sync payloads |
 | `last_modified_by` | object (optional) | User who last modified the artifact; **not populated by `transformV1ToGroupsIOArtifact`** — omitted from v1-sync payloads |
