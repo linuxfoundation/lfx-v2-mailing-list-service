@@ -63,10 +63,65 @@ func Int64Ptr(data map[string]any, key string) *int64 {
 	return &n
 }
 
+// uint64Of converts one decoded value to a uint64.
+// Accepts whole non-negative float64 values below 2^64 (JSON numbers), the Go
+// integer types a msgpack decoder produces, and base-10 numeric strings. Anything
+// else, including negative, fractional or out-of-range values, reports false.
+func uint64Of(v any) (uint64, bool) {
+	switch t := v.(type) {
+	case float64:
+		if t >= 0 && t < 0x1p64 && t == math.Trunc(t) {
+			return uint64(t), true
+		}
+	case int:
+		return uint64Signed(int64(t))
+	case int8:
+		return uint64Signed(int64(t))
+	case int16:
+		return uint64Signed(int64(t))
+	case int32:
+		return uint64Signed(int64(t))
+	case int64:
+		return uint64Signed(t)
+	case uint:
+		return uint64(t), true
+	case uint8:
+		return uint64(t), true
+	case uint16:
+		return uint64(t), true
+	case uint32:
+		return uint64(t), true
+	case uint64:
+		return t, true
+	case string:
+		if n, err := strconv.ParseUint(t, 10, 64); err == nil {
+			return n, true
+		}
+	}
+	return 0, false
+}
+
+func uint64Signed(n int64) (uint64, bool) {
+	if n < 0 {
+		return 0, false
+	}
+	return uint64(n), true
+}
+
+// Uint64Ptr extracts a nullable uint64 from data[key].
+// Accepts the representations described on uint64Of; returns nil if the key is
+// absent, nil, or not a usable value.
+func Uint64Ptr(data map[string]any, key string) *uint64 {
+	n, ok := uint64Of(data[key])
+	if !ok {
+		return nil
+	}
+	return &n
+}
+
 // Uint64SliceVal extracts a []uint64 from data[key].
-// Accepts a JSON array whose items are whole non-negative numbers (float64) or
-// their string representations; items that are neither, or that do not fit in a
-// uint64, are skipped.
+// Accepts a JSON array whose items are any representation described on uint64Of;
+// items that are not usable, or that do not fit in a uint64, are skipped.
 // Returns nil if the key is absent, is not an array, or yields no values.
 func Uint64SliceVal(data map[string]any, key string) []uint64 {
 	items, ok := data[key].([]any)
@@ -75,15 +130,8 @@ func Uint64SliceVal(data map[string]any, key string) []uint64 {
 	}
 	out := make([]uint64, 0, len(items))
 	for _, item := range items {
-		switch t := item.(type) {
-		case float64:
-			if t >= 0 && t < 0x1p64 && t == math.Trunc(t) {
-				out = append(out, uint64(t))
-			}
-		case string:
-			if n, err := strconv.ParseUint(t, 10, 64); err == nil {
-				out = append(out, n)
-			}
+		if n, ok := uint64Of(item); ok {
+			out = append(out, n)
 		}
 	}
 	if len(out) == 0 {

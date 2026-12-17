@@ -253,6 +253,20 @@ func TestHandleDataStreamArtifactUpdate_MessageIDsAreIndexed(t *testing.T) {
 	assert.Equal(t, float64(1002), data["last_posted_message_id"])
 }
 
+func TestHandleDataStreamArtifactUpdate_LargeAndMsgpackMessageIDsAreIndexed(t *testing.T) {
+	msg := artifactIndexerMessage(t, map[string]any{
+		"group_id":               float64(42),
+		"filename":               "deck.pdf",
+		"message_ids":            []any{int64(1001), uint64(9223372036854775808)},
+		"last_posted_message_id": "9223372036854775808",
+	})
+
+	data, ok := msg.Data.(map[string]any)
+	require.True(t, ok)
+	assert.Equal(t, []any{float64(1001), float64(9223372036854775808)}, data["message_ids"])
+	assert.Equal(t, float64(9223372036854775808), data["last_posted_message_id"], "above int64 max still indexes")
+}
+
 func TestHandleDataStreamArtifactUpdate_NoMessageIDsStaysOmitted(t *testing.T) {
 	msg := artifactIndexerMessage(t, map[string]any{"group_id": float64(42), "filename": "deck.pdf", "last_posted_message_id": float64(0)})
 
