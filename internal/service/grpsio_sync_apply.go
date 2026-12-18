@@ -118,10 +118,8 @@ func (o *SyncApplyOrchestrator) prepareSyncApply(
 	committeeUID := ml.Committees[0].UID
 
 	if isTrustedSystemCaller(ctx) {
-		switch ml.AudienceAccess {
-		case model.AudienceAccessApprovalRequired, model.AudienceAccessInviteOnly:
-			// private: removes may proceed.
-		default:
+		// Only a known-private list may auto-remove; see isPrivateAudienceAccess.
+		if !isPrivateAudienceAccess(ml.AudienceAccess) {
 			approvedRemoves = nil
 		}
 	}

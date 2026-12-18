@@ -123,7 +123,7 @@ ITX stores a mailing list's audience as a subgroup `visibility` that accepts onl
 - An empty or omitted `audience_access` is not sent, so an update keeps the stored visibility.
 - Any other value, including `custom`, is forwarded unchanged and validated by ITX.
 
-Values are matched case-insensitively. A list read back from ITX reports `audience_access` as ITX's `visibility` value, so an existing private list reads back as `private`. This API does not yet accept a `public` flag, so the subscribers-only archive choice is not sent to ITX.
+Values are matched case-insensitively. A list read back from ITX reports `audience_access` as ITX's `visibility` value, so an existing private list reads back as `private`. Committee auto-sync treats `private` like `approval_required` and `invite_only` when deciding whether removals may propagate. This API does not yet accept a `public` flag, so the subscribers-only archive choice is not sent to ITX.
 
 ## Examples
 

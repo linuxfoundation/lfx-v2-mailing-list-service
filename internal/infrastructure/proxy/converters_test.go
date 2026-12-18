@@ -473,6 +473,14 @@ func (s *ProxyConvertersSuite) TestToWireSubgroupRequest() {
 			expectAccess: "private",
 		},
 		{
+			// Intentional: ITX leaves private announcement subgroups unrestricted (see
+			// docs/api-endpoints.md), but the audience still maps to private rather than being rejected.
+			name:         "invite_only announcement list is sent as ITX private",
+			input:        &model.GroupsIOMailingList{Type: model.TypeAnnouncement, AudienceAccess: model.AudienceAccessInviteOnly},
+			expectType:   model.TypeAnnouncement,
+			expectAccess: "private",
+		},
+		{
 			name:         "custom passes through for ITX to validate",
 			input:        &model.GroupsIOMailingList{AudienceAccess: "custom"},
 			expectAccess: "custom",
