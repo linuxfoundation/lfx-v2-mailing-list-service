@@ -5,12 +5,14 @@ package proxy
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"testing"
 
+	"github.com/linuxfoundation/lfx-v2-mailing-list-service/internal/domain/model"
 	"github.com/linuxfoundation/lfx-v2-mailing-list-service/internal/service"
 	"github.com/linuxfoundation/lfx-v2-mailing-list-service/pkg/constants"
 	"github.com/linuxfoundation/lfx-v2-mailing-list-service/pkg/httpclient"
@@ -76,6 +78,41 @@ func TestITXListMailingLists_SelectorsAndResponse(t *testing.T) {
 				assert.Equal(t, "auto_c_to_ml", items[0].Committees[0].SyncMode)
 				assert.Equal(t, []string{"voting_rep"}, items[0].Committees[0].AllowedVotingStatuses)
 			}
+		})
+	}
+}
+
+// ITX accepts only "public" or "private" as a subgroup's visibility on create, so a v2 invite_only
+// audience must reach ITX as "private" on both the create and the update path.
+func TestITXCreateUpdateMailingListVisibility(t *testing.T) {
+	tests := []struct {
+		name, method, path string
+		call               func(*itx, *model.GroupsIOMailingList) (*model.GroupsIOMailingList, error)
+	}{
+		{"create", http.MethodPost, "/v2/groupsio_subgroup", func(c *itx, ml *model.GroupsIOMailingList) (*model.GroupsIOMailingList, error) {
+			return c.CreateMailingList(context.Background(), ml)
+		}},
+		{"update", http.MethodPut, "/v2/groupsio_subgroup/101", func(c *itx, ml *model.GroupsIOMailingList) (*model.GroupsIOMailingList, error) {
+			return c.UpdateMailingList(context.Background(), "101", ml)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			calls := 0
+			client := newMailingListTestProxy(t, func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				assert.Equal(t, tt.method, r.Method)
+				assert.Equal(t, tt.path, r.URL.Path)
+				var body map[string]any
+				assert.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+				assert.Equal(t, "private", body["visibility"])
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"group_id":101,"visibility":"private"}`))
+			})
+			got, err := tt.call(client, &model.GroupsIOMailingList{GroupName: "inatrace-security", AudienceAccess: model.AudienceAccessInviteOnly})
+			require.NoError(t, err)
+			assert.Equal(t, 1, calls)
+			assert.Equal(t, "101", got.UID)
 		})
 	}
 }

@@ -22,6 +22,9 @@ const (
 	AudienceAccessPublic           = "public"
 	AudienceAccessApprovalRequired = "approval_required"
 	AudienceAccessInviteOnly       = "invite_only"
+	// AudienceAccessPrivate is the value a private list reads back as: ITX stores both private
+	// audiences (approval_required, invite_only) as subgroup visibility "private".
+	AudienceAccessPrivate = "private"
 )
 
 // GroupsIOMailingList represents a GroupsIO mailing list entity with committee support
@@ -37,7 +40,7 @@ type GroupsIOMailingList struct {
 	GroupID         *int64 `json:"group_id"` // Groups.io group ID
 	GroupName       string `json:"group_name"`
 	Public          bool   `json:"public"`           // Whether the mailing list is publicly accessible
-	AudienceAccess  string `json:"audience_access"`  // "public" | "approval_required" | "invite_only"
+	AudienceAccess  string `json:"audience_access"`  // "public" | "approval_required" | "invite_only" | "private" (ITX read-back)
 	Source          string `json:"source"`           // "api", "webhook", or "mock" - tracks origin for business logic
 	Type            string `json:"type"`             // "announcement" | "discussion_moderated" | "discussion_open"
 	SubscriberCount int    `json:"subscriber_count"` // Number of members in this mailing list
