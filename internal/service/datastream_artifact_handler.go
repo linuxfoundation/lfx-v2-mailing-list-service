@@ -222,6 +222,13 @@ func transformV1ToGroupsIOArtifact(uid string, data map[string]any) *model.Group
 		}
 	}
 
+	// The Groups.io message IDs that carried this artifact. Each is the key of a message record, from
+	// which consumers read the subject, sender, send time and the message's position in its group.
+	artifact.MessageIDs = mapconv.Uint64SliceVal(data, "message_ids")
+	if id := mapconv.Uint64Ptr(data, "last_posted_message_id"); id != nil && *id > 0 {
+		artifact.LastPostedMessageID = id
+	}
+
 	// A soft deleted artifact stays indexed with deleted_at set (and the deleted tag); consumers skip it.
 	if ts := mapconv.StringVal(data, "deleted_at"); ts != "" {
 		t, err := time.Parse(time.RFC3339, ts)
