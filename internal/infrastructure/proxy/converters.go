@@ -60,8 +60,9 @@ func fromWireSubgroup(w *subgroupWire) *model.GroupsIOMailingList {
 		Description: w.Description,
 		Type:        w.Type,
 		// Public mirrors transformV1ToGrpsIOMailingList's visibility handling: ITX's
-		// "visibility" wire field is "public" | "approval_required" | "invite_only", and only
-		// "public" grants public access — any other or unrecognized value is treated as private.
+		// "visibility" wire field is "public" | "private" (or "custom" when the subgroup's
+		// Groups.io settings match neither preset), and only "public" grants public access —
+		// any other or unrecognized value is treated as private.
 		Public:         strings.EqualFold(w.AudienceAccess, "public"),
 		AudienceAccess: w.AudienceAccess,
 		CreatedAt:      createdAt,
@@ -78,6 +79,35 @@ func fromWireSubgroup(w *subgroupWire) *model.GroupsIOMailingList {
 	return ml
 }
 
+// ITX subgroup "visibility" values. ITX accepts only these two on create, plus "custom" on update.
+const (
+	itxVisibilityPublic  = "public"
+	itxVisibilityPrivate = "private"
+)
+
+// toWireVisibility translates a v2 audience_access value into ITX's subgroup "visibility" wire
+// field. ITX accepts only "public" or "private" on create (and also "custom" on update, when it
+// is not a change), so:
+//   - "public" is sent as "public";
+//   - "approval_required", "invite_only" and "private" are sent as "private" (ITX makes an
+//     unlisted, restricted Groups.io subgroup, so the two private audiences behave the same);
+//   - any other value, including "" and "custom", is returned unchanged. An empty value stays
+//     omitted on the wire so an update keeps the stored visibility, and ITX validates the rest.
+//
+// Matching is case-insensitive, like fromWireSubgroup's read-side "public" check.
+func toWireVisibility(audienceAccess string) string {
+	switch {
+	case strings.EqualFold(audienceAccess, model.AudienceAccessPublic):
+		return itxVisibilityPublic
+	case strings.EqualFold(audienceAccess, model.AudienceAccessApprovalRequired),
+		strings.EqualFold(audienceAccess, model.AudienceAccessInviteOnly),
+		strings.EqualFold(audienceAccess, itxVisibilityPrivate):
+		return itxVisibilityPrivate
+	default:
+		return audienceAccess
+	}
+}
+
 func toWireSubgroupRequest(ml *model.GroupsIOMailingList) *subgroupRequestWire {
 	req := &subgroupRequestWire{
 		ProjectID:      ml.ProjectUID,
@@ -85,7 +115,7 @@ func toWireSubgroupRequest(ml *model.GroupsIOMailingList) *subgroupRequestWire {
 		Name:           ml.GroupName,
 		Description:    ml.Description,
 		Type:           ml.Type,
-		AudienceAccess: ml.AudienceAccess,
+		AudienceAccess: toWireVisibility(ml.AudienceAccess),
 	}
 	if len(ml.Committees) > 0 {
 		committeeID := ml.Committees[0].UID
