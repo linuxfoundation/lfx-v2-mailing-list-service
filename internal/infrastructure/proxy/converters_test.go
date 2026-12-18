@@ -453,6 +453,11 @@ func (s *ProxyConvertersSuite) TestToWireSubgroupRequest() {
 			expectAccess: "private",
 		},
 		{
+			name:         "PRIVATE matches case-insensitively",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "PRIVATE"},
+			expectAccess: "private",
+		},
+		{
 			name:         "public is sent as public",
 			input:        &model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessPublic},
 			expectAccess: "public",

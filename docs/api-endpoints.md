@@ -119,7 +119,7 @@ Keeping the stored value of an omitted field depends on ITX. ITX does so for sub
 ITX stores a mailing list's audience as a subgroup `visibility` that accepts only `public` or `private` on create (and also `custom` on update, when it is not a change). The service translates `audience_access` on create and update:
 
 - `public` is sent as `public`.
-- `approval_required`, `invite_only` and `private` are sent as `private`. ITX makes an unlisted, restricted Groups.io subgroup, so the two private audiences behave the same.
+- `approval_required`, `invite_only` and `private` are sent as `private`. ITX makes an unlisted Groups.io subgroup, restricted unless the list `type` is `announcement` (ITX leaves announcement lists unrestricted, so parent-group members can join them freely). The two private audiences behave the same.
 - An empty or omitted `audience_access` is not sent, so an update keeps the stored visibility.
 - Any other value, including `custom`, is forwarded unchanged and validated by ITX.
 

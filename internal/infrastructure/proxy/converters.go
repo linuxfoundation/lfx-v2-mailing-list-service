@@ -90,7 +90,8 @@ const (
 // is not a change), so:
 //   - "public" is sent as "public";
 //   - "approval_required", "invite_only" and "private" are sent as "private" (ITX makes an
-//     unlisted, restricted Groups.io subgroup, so the two private audiences behave the same);
+//     unlisted Groups.io subgroup, restricted unless the list type is "announcement", so the
+//     two private audiences behave the same);
 //   - any other value, including "" and "custom", is returned unchanged. An empty value stays
 //     omitted on the wire so an update keeps the stored visibility, and ITX validates the rest.
 //
