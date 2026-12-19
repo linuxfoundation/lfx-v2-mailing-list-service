@@ -133,18 +133,17 @@ func (o *GroupsIOMailingListOrchestrator) validateCommitteeProject(ctx context.C
 	//     automatic membership writes from this list merely by setting sync_mode.
 	//   - auto_c_to_ml writes the committee's roster (names/emails) into the mailing list, so without
 	//     this check a mailing-list-only writer could point sync_mode at a committee they don't
-	//     control and have its membership PII copied into a list they do control, via the trusted
-	//     background auto-sync path (RealtimeAutoSyncOrchestrator.TriggerAutoSync) which bypasses the
-	//     caller-identity check that would otherwise catch this at apply time.
+	//     control and have its membership PII copied into a list they do control by ITX's own
+	//     background committee-member propagation, which has no caller identity to check.
 	// Actually triggering an apply still separately requires committee writer access
 	// (checkCommitteeWriterAccess in sync_job_poll.go) for a manual Sync Now; this check closes the
-	// same gap for the automatic path, which runs as a trusted system caller.
+	// same gap for ITX's automatic path.
 	//
 	// committee_filters/committee_role_filters are gated the same way, even when sync_mode is
 	// omitted from this request: on an existing auto_c_to_ml list, a mailing-list-only writer
 	// could otherwise widen or clear those filters (and so the set of committee members whose
-	// PII gets copied into the list via the trusted background auto-sync path) by supplying
-	// committee_uid but leaving sync_mode unset, since the retained mode is never re-validated.
+	// PII gets copied into the list by ITX's automatic propagation) by supplying committee_uid
+	// but leaving sync_mode unset, since the retained mode is never re-validated.
 	if ml.Committees[0].SyncMode == model.SyncModeAutoMailingListToCommittee ||
 		ml.Committees[0].SyncMode == model.SyncModeAutoCommitteeToMailingList ||
 		ml.Committees[0].AllowedVotingStatuses != nil ||
