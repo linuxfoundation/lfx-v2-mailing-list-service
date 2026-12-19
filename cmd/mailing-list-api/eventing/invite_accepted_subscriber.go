@@ -77,9 +77,8 @@ func (s *InviteAcceptedSubscriber) Start(ctx context.Context) error {
 }
 
 // inviteAcceptedDrainTimeout bounds how long Stop waits for an in-flight handler to finish
-// draining before moving on and cancelling the context regardless, matching
-// CommitteeMemberSubscriber's committeeMemberDrainTimeout pattern so neither subscriber's drain
-// can by itself run shutdown past the pod's termination grace period (per
+// draining before moving on and cancelling the context regardless, so the drain can't by itself
+// run shutdown past the pod's termination grace period (per
 // @lfx-one/@copilot-pull-request-reviewer: this Stop previously had no bound of its own and
 // relied entirely on NATS's internal default drain timeout).
 const inviteAcceptedDrainTimeout = inviteAcceptedCallTimeout + 10*time.Second

@@ -24,16 +24,7 @@ import (
 // that actually reads/mutates the committee uses service-level M2M credentials, not the caller's
 // own, so a caller with mailing-list writer access but no committee access would otherwise be
 // able to read committee roster PII or mutate committee membership through this path alone.
-//
-// ctx carrying constants.TrustedSystemCallerContextID (set only by withTrustedSystemCaller, from
-// code reacting to an already-trusted committee-scoped system event — see realtime auto-sync)
-// bypasses the principal/relation check entirely: that caller has no end-user principal to check,
-// and is itself the authority for the committeeUID it passes in.
 func checkCommitteeWriterAccess(ctx context.Context, accessChecker port.AccessChecker, committeeUID string) error {
-	if isTrustedSystemCaller(ctx) {
-		return nil
-	}
-
 	principal, _ := ctx.Value(constants.PrincipalContextID).(string)
 	if principal == "" {
 		return errs.NewUnauthorized("missing caller identity")
@@ -50,23 +41,6 @@ func checkCommitteeWriterAccess(ctx context.Context, accessChecker port.AccessCh
 		return errs.NewUnauthorized("caller does not have writer access to the mailing list's linked committee")
 	}
 	return nil
-}
-
-// withTrustedSystemCaller marks ctx as originating from an internal background process — not an
-// end-user HTTP request — for checkCommitteeWriterAccess. Only call this immediately before
-// invoking ComputeSyncDiff/ApplySyncDiff from code that is itself reacting to a trusted,
-// committee-scoped system event (e.g. RealtimeAutoSyncOrchestrator.TriggerAutoSync, driven by
-// committee-api's own committee_member.* NATS events): the committeeUID such code passes down
-// always comes from that event's own payload, never from end-user input, so there is no separate
-// caller identity left to check.
-func withTrustedSystemCaller(ctx context.Context) context.Context {
-	return context.WithValue(ctx, constants.TrustedSystemCallerContextID, true)
-}
-
-// isTrustedSystemCaller reports whether ctx was marked by withTrustedSystemCaller.
-func isTrustedSystemCaller(ctx context.Context) bool {
-	trusted, _ := ctx.Value(constants.TrustedSystemCallerContextID).(bool)
-	return trusted
 }
 
 // normalizeEmail returns email in the canonical form used to match an ITX sync job result back
@@ -229,8 +203,8 @@ func memberTypesForDirection(direction string) (addType, removeType model.Member
 // syncModeUnrecognizedValidationMsgPrefix are the human-readable messages for the three
 // "nothing to reconcile" Validation errors ComputeSyncDiff/syncJobDirectionForMode produce (not
 // linked to a committee, sync_mode is manual, or sync_mode is unrecognized). ErrNothingToReconcile
-// below — not these message strings — is what RealtimeAutoSyncOrchestrator.TriggerAutoSync
-// actually matches on via errors.Is, so a reworded message here can never change that behavior.
+// below — not these message strings — is what callers actually match on via errors.Is, so a
+// reworded message here can never change that behavior.
 const (
 	notLinkedToCommitteeValidationMsg       = "mailing list is not linked to a committee"
 	syncModeManualValidationMsg             = "mailing list sync_mode is manual; there is nothing to reconcile"
@@ -245,14 +219,12 @@ const (
 	directionOverrideNotManualMsg     = "direction may only be specified when the mailing list's sync_mode is manual or unset"
 )
 
-// ErrNothingToReconcile is joined into the three Validation errors above so
-// RealtimeAutoSyncOrchestrator.TriggerAutoSync can identify a "nothing to reconcile" case via
-// errors.Is instead of comparing the Validation's message text — which would otherwise have to
-// stay byte-for-byte in sync across this file and realtime_auto_sync.go, and could never
-// distinguish a locally-produced "nothing to reconcile" Validation from an ITX-originated one that
-// happened to carry a matching message (most notably ITX's "a sync job is already in progress for
-// this mailing list", which must not be swallowed as a successful no-op — per
-// @greptile-apps/@copilot-pull-request-reviewer/@andrest50). Since ITX never has a reference to
+// ErrNothingToReconcile is joined into the three Validation errors above so callers can identify a
+// "nothing to reconcile" case via errors.Is instead of comparing the Validation's message text —
+// which could never distinguish a locally-produced "nothing to reconcile" Validation from an
+// ITX-originated one that happened to carry a matching message (most notably ITX's "a sync job is
+// already in progress for this mailing list", which must not be swallowed as a successful no-op —
+// per @greptile-apps/@copilot-pull-request-reviewer/@andrest50). Since ITX never has a reference to
 // this sentinel, errors.Is can never match it against an ITX-originated Validation error.
 var ErrNothingToReconcile = errors.New("nothing to reconcile")
 
@@ -281,10 +253,8 @@ func syncJobDirectionForMode(syncMode string) (string, error) {
 // directionOverride is ever non-empty: it is deliberately rejected when syncMode is already one of
 // the auto_* directions, rather than silently honored (which would let a caller run an auto-synced
 // list against the opposite direction without changing its configured mode — surprising, and
-// liable to fight the next realtime auto-sync event) or silently ignored (which would make the
-// override a no-op without telling the caller). RealtimeAutoSyncOrchestrator.TriggerAutoSync's own
-// (automatic, webhook-driven) call path always passes directionOverride as "" — see its call
-// sites — so this override can never affect automatic sync.
+// liable to fight the list's configured auto direction) or silently ignored (which would make the
+// override a no-op without telling the caller).
 func resolveSyncJobDirection(syncMode, directionOverride string) (string, error) {
 	if directionOverride == "" {
 		return syncJobDirectionForMode(syncMode)
