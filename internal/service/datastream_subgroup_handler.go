@@ -431,13 +431,15 @@ func userInfoUsernames(users []model.UserInfo) []string {
 func transformV1ToGrpsIOMailingList(uid string, data map[string]any) *model.GroupsIOMailingList {
 	// visibility is the legacy ITX/DynamoDB field (itx-groupsio-v2-subgroup.visibility), synced
 	// verbatim via lfx-v1-sync-helper with no casing normalization upstream — hence EqualFold below.
+	// "private" is normalized to audience_access "approval_required", matching the ITX proxy read
+	// path; other values pass through unchanged.
 	visibility := mapconv.StringVal(data, "visibility")
 	list := &model.GroupsIOMailingList{
 		UID:            uid,
 		GroupID:        mapconv.Int64Ptr(data, "group_id"),
 		GroupName:      mapconv.StringVal(data, "group_name"),
 		Public:         strings.EqualFold(visibility, "public"),
-		AudienceAccess: visibility,
+		AudienceAccess: model.AudienceAccessFromITXVisibility(visibility),
 		Type:           mapconv.StringVal(data, "type"),
 		Description:    mapconv.StringVal(data, "description"),
 		Title:          mapconv.StringVal(data, "title"),

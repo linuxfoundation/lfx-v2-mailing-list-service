@@ -316,6 +316,27 @@ func (s *ProxyConvertersSuite) TestFromWireSubgroup() {
 			expectPublic: false,
 		},
 		{
+			name:         "visibility private reads back as approval_required",
+			input:        &subgroupWire{GroupID: 1, AudienceAccess: "private"},
+			expectUID:    "1",
+			expectAccess: "approval_required",
+			expectPublic: false,
+		},
+		{
+			name:         "visibility PRIVATE reads back as approval_required",
+			input:        &subgroupWire{GroupID: 1, AudienceAccess: "PRIVATE"},
+			expectUID:    "1",
+			expectAccess: "approval_required",
+			expectPublic: false,
+		},
+		{
+			name:         "visibility custom is unchanged",
+			input:        &subgroupWire{GroupID: 1, AudienceAccess: "custom"},
+			expectUID:    "1",
+			expectAccess: "custom",
+			expectPublic: false,
+		},
+		{
 			name:         "empty visibility sets Public false",
 			input:        &subgroupWire{GroupID: 1, AudienceAccess: ""},
 			expectUID:    "1",

@@ -166,8 +166,10 @@ func (o *RealtimeAutoSyncOrchestrator) TriggerAutoSync(ctx context.Context, mail
 }
 
 // isPrivateAudienceAccess reports whether audienceAccess is a known-private audience: one of the v2
-// private audiences, or "private", which is how ITX stores and reads back both of them. Public,
-// empty and unrecognized values are not private, so removal gates fail closed on them.
+// private audiences, or "private", ITX's visibility for both of them. The read paths normalize ITX
+// "private" to "approval_required"; "private" stays accepted as a fail-safe for values that were not
+// normalized, such as documents indexed before that change. Public, empty and unrecognized values
+// are not private, so removal gates fail closed on them.
 func isPrivateAudienceAccess(audienceAccess string) bool {
 	switch audienceAccess {
 	case model.AudienceAccessApprovalRequired, model.AudienceAccessInviteOnly, model.AudienceAccessPrivate:
