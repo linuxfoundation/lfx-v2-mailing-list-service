@@ -307,8 +307,8 @@ func TestTriggerAutoSync_PublicOrUnknownVisibility_RemovesNeverPropagate(t *test
 }
 
 func TestTriggerAutoSync_KnownPrivateList_RemovesPropagate_RegardlessOfMemberType(t *testing.T) {
-	// Read paths normalize ITX "private" to approval_required; "private" stays a fail-safe for
-	// un-normalized values (for example documents indexed before that change), so it gates the same way.
+	// Read paths normalize ITX "private" to approval_required; "private" stays a defensive fallback for
+	// a value that reaches the gate without a normalizing read, so it gates the same way.
 	for _, audienceAccess := range []string{model.AudienceAccessApprovalRequired, model.AudienceAccessInviteOnly, model.AudienceAccessPrivate} {
 		for _, memberType := range []model.MemberType{model.MemberTypeMailingListMember, model.MemberTypeCommitteeMember} {
 			ml := mlWithAudienceAccess("committee-1", audienceAccess)
@@ -395,8 +395,8 @@ func TestTriggerAutoSync_CrossListGuard_AllowsRemoveNotOnAnySiblingList(t *testi
 }
 
 func TestTriggerAutoSync_CrossListGuard_AllowsRemoveWhenSiblingIsAlsoAutoCToML(t *testing.T) {
-	// "private" covers an un-normalized sibling value (for example a document indexed before read
-	// paths normalized ITX "private" to approval_required).
+	// "private" covers a sibling value that reaches the guard without a normalizing read (the read
+	// paths normalize ITX "private" to approval_required).
 	for _, siblingAudienceAccess := range []string{model.AudienceAccessInviteOnly, model.AudienceAccessPrivate} {
 		t.Run(siblingAudienceAccess, func(t *testing.T) {
 			ml := mlWithAudienceAccess("committee-1", model.AudienceAccessInviteOnly)

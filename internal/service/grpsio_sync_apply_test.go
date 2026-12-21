@@ -254,8 +254,8 @@ func TestApplySyncDiff_TrustedCallerDropsRemovesWhenListIsPublic(t *testing.T) {
 // TestApplySyncDiff_TrustedCallerKeepsRemovesWhenListIsPrivate pins that the trusted-caller
 // visibility recheck does not drop removes when the list is (still) private.
 func TestApplySyncDiff_TrustedCallerKeepsRemovesWhenListIsPrivate(t *testing.T) {
-	// Read paths normalize ITX "private" to approval_required; "private" stays a fail-safe for
-	// un-normalized values, so it must keep removes too.
+	// Read paths normalize ITX "private" to approval_required; "private" stays a defensive fallback for
+	// a value that reaches the gate without a normalizing read, so it must keep removes too.
 	for _, audienceAccess := range []string{model.AudienceAccessInviteOnly, model.AudienceAccessApprovalRequired, model.AudienceAccessPrivate} {
 		t.Run(audienceAccess, func(t *testing.T) {
 			ml := mlWithCommitteeSyncMode("committee-1", model.SyncModeAutoCommitteeToMailingList)

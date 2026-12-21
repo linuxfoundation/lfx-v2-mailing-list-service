@@ -54,7 +54,7 @@ type GroupsIOMailingList struct {
 	GroupID         *int64 `json:"group_id"` // Groups.io group ID
 	GroupName       string `json:"group_name"`
 	Public          bool   `json:"public"`           // Whether the mailing list is publicly accessible
-	AudienceAccess  string `json:"audience_access"`  // "public" | "approval_required" | "invite_only" | "custom"; ITX "private" reads back as "approval_required"
+	AudienceAccess  string `json:"audience_access"`  // "public" | "approval_required" | "invite_only" | "custom"; "private" is also accepted on write; ITX "private" reads back as "approval_required"
 	Source          string `json:"source"`           // "api", "webhook", or "mock" - tracks origin for business logic
 	Type            string `json:"type"`             // "announcement" | "discussion_moderated" | "discussion_open"
 	SubscriberCount int    `json:"subscriber_count"` // Number of members in this mailing list
