@@ -254,26 +254,31 @@ func TestApplySyncDiff_TrustedCallerDropsRemovesWhenListIsPublic(t *testing.T) {
 // TestApplySyncDiff_TrustedCallerKeepsRemovesWhenListIsPrivate pins that the trusted-caller
 // visibility recheck does not drop removes when the list is (still) private.
 func TestApplySyncDiff_TrustedCallerKeepsRemovesWhenListIsPrivate(t *testing.T) {
-	ml := mlWithCommitteeSyncMode("committee-1", model.SyncModeAutoCommitteeToMailingList)
-	ml.AudienceAccess = model.AudienceAccessInviteOnly
-	stub := &stubITXSyncClient{
-		postApplyJobID: "apply-1",
-		applyJob: &port.SyncApplyJob{
-			ID:     "apply-1",
-			Status: port.SyncJobStatusCompleted,
-			Results: []port.SyncApplyJobResult{
-				{Email: "carol@example.com", Action: "remove", Status: "success"},
-			},
-		},
-	}
-	o := newApplyOrchestrator(&stubMLReader{ml: ml}, stub)
+	// "private" is how ITX reads back both v2 private audiences, so it must keep removes too.
+	for _, audienceAccess := range []string{model.AudienceAccessInviteOnly, model.AudienceAccessApprovalRequired, model.AudienceAccessPrivate} {
+		t.Run(audienceAccess, func(t *testing.T) {
+			ml := mlWithCommitteeSyncMode("committee-1", model.SyncModeAutoCommitteeToMailingList)
+			ml.AudienceAccess = audienceAccess
+			stub := &stubITXSyncClient{
+				postApplyJobID: "apply-1",
+				applyJob: &port.SyncApplyJob{
+					ID:     "apply-1",
+					Status: port.SyncJobStatusCompleted,
+					Results: []port.SyncApplyJobResult{
+						{Email: "carol@example.com", Action: "remove", Status: "success"},
+					},
+				},
+			}
+			o := newApplyOrchestrator(&stubMLReader{ml: ml}, stub)
 
-	result, err := o.ApplySyncDiff(withTrustedSystemCaller(context.Background()), "ml-1", "committee-1", nil, []model.SyncDiffRemove{
-		{Email: "carol@example.com", MemberID: "cm-1", MemberType: model.MemberTypeMailingListMember},
-	}, "")
-	require.NoError(t, err)
-	require.Len(t, result.Removed, 1)
-	assert.Equal(t, []string{"carol@example.com"}, stub.postApplyRemoves)
+			result, err := o.ApplySyncDiff(withTrustedSystemCaller(context.Background()), "ml-1", "committee-1", nil, []model.SyncDiffRemove{
+				{Email: "carol@example.com", MemberID: "cm-1", MemberType: model.MemberTypeMailingListMember},
+			}, "")
+			require.NoError(t, err)
+			require.Len(t, result.Removed, 1)
+			assert.Equal(t, []string{"carol@example.com"}, stub.postApplyRemoves)
+		})
+	}
 }
 
 // TestApplySyncDiff_NonTrustedCallerKeepsRemovesEvenWhenPublic pins that an ordinary (HTTP, manual

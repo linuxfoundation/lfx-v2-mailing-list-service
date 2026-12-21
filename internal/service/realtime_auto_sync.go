@@ -146,11 +146,10 @@ func (o *RealtimeAutoSyncOrchestrator) TriggerAutoSync(ctx context.Context, mail
 	// audience_access values fail closed (no auto-remove) rather than fail open. Adds always
 	// propagate regardless of visibility.
 	approvedRemoves := diff.Removes
-	switch ml.AudienceAccess {
-	case model.AudienceAccessApprovalRequired, model.AudienceAccessInviteOnly:
+	if isPrivateAudienceAccess(ml.AudienceAccess) {
 		// private: removes may propagate, subject to the cross-list guard below.
 		approvedRemoves = o.filterCrossListRemoves(ctx, ml, approvedRemoves)
-	default:
+	} else {
 		approvedRemoves = nil
 	}
 
@@ -164,6 +163,18 @@ func (o *RealtimeAutoSyncOrchestrator) TriggerAutoSync(ctx context.Context, mail
 	}
 	o.logFailedOutcomes(mailingListID, result)
 	return nil
+}
+
+// isPrivateAudienceAccess reports whether audienceAccess is a known-private audience: one of the v2
+// private audiences, or "private", which is how ITX stores and reads back both of them. Public,
+// empty and unrecognized values are not private, so removal gates fail closed on them.
+func isPrivateAudienceAccess(audienceAccess string) bool {
+	switch audienceAccess {
+	case model.AudienceAccessApprovalRequired, model.AudienceAccessInviteOnly, model.AudienceAccessPrivate:
+		return true
+	default:
+		return false
+	}
 }
 
 // filterCrossListRemoves drops any removal whose email is still subscribed to another mailing
@@ -205,7 +216,7 @@ func (o *RealtimeAutoSyncOrchestrator) filterCrossListRemoves(
 			continue
 		}
 		if len(sibling.Committees) > 0 && sibling.Committees[0].SyncMode == model.SyncModeAutoCommitteeToMailingList &&
-			(sibling.AudienceAccess == model.AudienceAccessApprovalRequired || sibling.AudienceAccess == model.AudienceAccessInviteOnly) {
+			isPrivateAudienceAccess(sibling.AudienceAccess) {
 			continue
 		}
 		siblingIDs = append(siblingIDs, sibling.UID)

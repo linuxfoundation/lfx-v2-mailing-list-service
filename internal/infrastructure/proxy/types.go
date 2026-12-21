@@ -71,7 +71,9 @@ type subgroupRequestWire struct {
 	Name                 string    `json:"group_name,omitempty"`
 	Description          string    `json:"description,omitempty"`
 	Type                 string    `json:"type,omitempty"`
-	AudienceAccess       string    `json:"visibility,omitempty"`
+	// AudienceAccess is ITX's "visibility": "public" or "private" (plus "custom" on update).
+	// toWireVisibility translates the v2 audience_access value into it; empty omits the key.
+	AudienceAccess string `json:"visibility,omitempty"`
 }
 
 // subgroupListResponseWire represents a list response of GroupsIO subgroups from the ITX API.

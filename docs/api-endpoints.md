@@ -114,6 +114,17 @@ For every other field, send the field only to change it:
 
 Keeping the stored value of an omitted field depends on ITX. ITX does so for subgroups and members once its keep-stored-values change is deployed. Before that, ITX writes some omitted fields as empty (a subgroup's title, committee, writers and auditors; a member's user ID, member type, name and delivery mode). The service update has no writable body fields.
 
+## Audience access and ITX visibility
+
+ITX stores a mailing list's audience as a subgroup `visibility` that accepts only `public` or `private` on create (and also `custom` on update, when it is not a change). The service translates `audience_access` on create and update:
+
+- `public` is sent as `public`.
+- `approval_required`, `invite_only` and `private` are sent as `private`. ITX makes an unlisted Groups.io subgroup, restricted unless the list `type` is `announcement` (ITX leaves announcement lists unrestricted, so parent-group members can join them freely). The two private audiences behave the same.
+- An empty or omitted `audience_access` is not sent, so an update keeps the stored visibility.
+- Any other value, including `custom`, is forwarded unchanged and validated by ITX.
+
+Values are matched case-insensitively. A list read back from ITX reports `audience_access` as ITX's `visibility` value, so an existing private list reads back as `private`. Committee auto-sync treats `private` like `approval_required` and `invite_only` when deciding whether removals may propagate. This API does not yet accept a `public` flag, so the subscribers-only archive choice is not sent to ITX.
+
 ## Examples
 
 All examples use mock auth. Any non-empty Bearer token is accepted when `AUTH_SOURCE=mock`.

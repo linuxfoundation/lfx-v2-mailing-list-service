@@ -437,6 +437,64 @@ func (s *ProxyConvertersSuite) TestToWireSubgroupRequest() {
 			expectType:        "announcement",
 			expectAccess:      "public",
 		},
+		{
+			name:         "invite_only is sent as ITX private",
+			input:        &model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessInviteOnly},
+			expectAccess: "private",
+		},
+		{
+			name:         "approval_required is sent as ITX private",
+			input:        &model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessApprovalRequired},
+			expectAccess: "private",
+		},
+		{
+			name:         "private read back from ITX is sent as private",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "private"},
+			expectAccess: "private",
+		},
+		{
+			name:         "PRIVATE matches case-insensitively",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "PRIVATE"},
+			expectAccess: "private",
+		},
+		{
+			name:         "public is sent as public",
+			input:        &model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessPublic},
+			expectAccess: "public",
+		},
+		{
+			name:         "PUBLIC matches case-insensitively",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "PUBLIC"},
+			expectAccess: "public",
+		},
+		{
+			name:         "INVITE_ONLY matches case-insensitively",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "INVITE_ONLY"},
+			expectAccess: "private",
+		},
+		{
+			// Intentional: ITX leaves private announcement subgroups unrestricted (see
+			// docs/api-endpoints.md), but the audience still maps to private rather than being rejected.
+			name:         "invite_only announcement list is sent as ITX private",
+			input:        &model.GroupsIOMailingList{Type: model.TypeAnnouncement, AudienceAccess: model.AudienceAccessInviteOnly},
+			expectType:   model.TypeAnnouncement,
+			expectAccess: "private",
+		},
+		{
+			name:         "custom passes through for ITX to validate",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "custom"},
+			expectAccess: "custom",
+		},
+		{
+			name:         "unrecognized value passes through for ITX to validate",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "bogus"},
+			expectAccess: "bogus",
+		},
+		{
+			name:         "empty audience_access stays empty",
+			input:        &model.GroupsIOMailingList{AudienceAccess: ""},
+			expectAccess: "",
+		},
 	}
 
 	for _, tt := range tests {
@@ -475,6 +533,18 @@ func (s *ProxyConvertersSuite) TestToWireSubgroupRequestCommitteeUnlink() {
 	linked, err := json.Marshal(toWireSubgroupRequest(&model.GroupsIOMailingList{Committees: []model.Committee{{UID: "c-1"}}}))
 	s.Require().NoError(err)
 	s.Contains(string(linked), `"committee":"c-1"`)
+}
+
+// An update that omits audience_access must leave ITX's stored visibility alone, so the key must be
+// absent from the request body; a private v2 audience must reach ITX as "visibility":"private".
+func (s *ProxyConvertersSuite) TestToWireSubgroupRequestVisibilityOmission() {
+	omitted, err := json.Marshal(toWireSubgroupRequest(&model.GroupsIOMailingList{GroupName: "My List"}))
+	s.Require().NoError(err)
+	s.NotContains(string(omitted), `"visibility"`)
+
+	inviteOnly, err := json.Marshal(toWireSubgroupRequest(&model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessInviteOnly}))
+	s.Require().NoError(err)
+	s.Contains(string(inviteOnly), `"visibility":"private"`)
 }
 
 func (s *ProxyConvertersSuite) TestFromWireArtifactUser() {
