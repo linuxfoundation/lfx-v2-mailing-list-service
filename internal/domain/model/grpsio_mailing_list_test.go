@@ -397,3 +397,26 @@ func createValidTestMailingList() *GroupsIOMailingList {
 		},
 	}
 }
+
+func TestAudienceAccessFromITXVisibility(t *testing.T) {
+	tests := []struct {
+		name       string
+		visibility string
+		want       string
+	}{
+		{"private reads back as approval_required", "private", AudienceAccessApprovalRequired},
+		{"uppercase PRIVATE reads back as approval_required", "PRIVATE", AudienceAccessApprovalRequired},
+		{"public unchanged", "public", "public"},
+		{"mixed-case Public unchanged", "Public", "Public"},
+		{"custom unchanged", "custom", "custom"},
+		{"empty unchanged", "", ""},
+		{"invite_only unchanged", "invite_only", "invite_only"},
+		{"approval_required unchanged", "approval_required", "approval_required"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, AudienceAccessFromITXVisibility(tt.visibility))
+		})
+	}
+}

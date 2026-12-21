@@ -22,10 +22,24 @@ const (
 	AudienceAccessPublic           = "public"
 	AudienceAccessApprovalRequired = "approval_required"
 	AudienceAccessInviteOnly       = "invite_only"
-	// AudienceAccessPrivate is the value a private list reads back as: ITX stores both private
-	// audiences (approval_required, invite_only) as subgroup visibility "private".
+	// AudienceAccessPrivate is ITX's subgroup visibility for both private audiences
+	// (approval_required, invite_only). It is accepted on write; the read paths normalize it to
+	// approval_required (see AudienceAccessFromITXVisibility), and the removal gates still treat it
+	// as private.
 	AudienceAccessPrivate = "private"
 )
+
+// AudienceAccessFromITXVisibility converts ITX's subgroup visibility into a v2 audience_access
+// value. ITX "private" (any case) always means a restricted subgroup whose members join with
+// approval, so it reads back as approval_required; ITX derives a private list that is not
+// restricted as "custom" instead. Every other value, including "public" in any case, "custom",
+// empty and unrecognized values, is returned unchanged.
+func AudienceAccessFromITXVisibility(visibility string) string {
+	if strings.EqualFold(visibility, AudienceAccessPrivate) {
+		return AudienceAccessApprovalRequired
+	}
+	return visibility
+}
 
 // GroupsIOMailingList represents a GroupsIO mailing list entity with committee support
 type GroupsIOMailingList struct {
@@ -40,7 +54,7 @@ type GroupsIOMailingList struct {
 	GroupID         *int64 `json:"group_id"` // Groups.io group ID
 	GroupName       string `json:"group_name"`
 	Public          bool   `json:"public"`           // Whether the mailing list is publicly accessible
-	AudienceAccess  string `json:"audience_access"`  // "public" | "approval_required" | "invite_only" | "private" (ITX read-back)
+	AudienceAccess  string `json:"audience_access"`  // "public" | "approval_required" | "invite_only" | "custom"; "private" is also accepted on write; ITX "private" reads back as "approval_required"
 	Source          string `json:"source"`           // "api", "webhook", or "mock" - tracks origin for business logic
 	Type            string `json:"type"`             // "announcement" | "discussion_moderated" | "discussion_open"
 	SubscriberCount int    `json:"subscriber_count"` // Number of members in this mailing list
