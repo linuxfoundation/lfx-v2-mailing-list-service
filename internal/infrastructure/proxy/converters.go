@@ -89,17 +89,22 @@ const (
 // toWireVisibility translates a v2 audience_access value into ITX's subgroup "visibility" wire
 // field. ITX accepts only "public" or "private" on create (and also "custom" on update, when it
 // is not a change), so:
-//   - "public" is sent as "public";
+//   - "public" is sent as "public", unless the request's public flag is explicitly false (archives
+//     for members only): then it is sent as "private", the only ITX preset that hides archives;
 //   - "approval_required", "invite_only" and "private" are sent as "private" (ITX makes an
 //     unlisted Groups.io subgroup, restricted unless the list type is "announcement", so the
 //     two private audiences behave the same);
 //   - any other value, including "" and "custom", is returned unchanged. An empty value stays
 //     omitted on the wire so an update keeps the stored visibility, and ITX validates the rest.
 //
+// public is nil when the request omits it, and is ignored for every audience other than "public".
 // Matching is case-insensitive, like fromWireSubgroup's read-side "public" check.
-func toWireVisibility(audienceAccess string) string {
+func toWireVisibility(audienceAccess string, public *bool) string {
 	switch {
 	case strings.EqualFold(audienceAccess, model.AudienceAccessPublic):
+		if public != nil && !*public {
+			return itxVisibilityPrivate
+		}
 		return itxVisibilityPublic
 	case strings.EqualFold(audienceAccess, model.AudienceAccessApprovalRequired),
 		strings.EqualFold(audienceAccess, model.AudienceAccessInviteOnly),
@@ -117,7 +122,7 @@ func toWireSubgroupRequest(ml *model.GroupsIOMailingList) *subgroupRequestWire {
 		Name:           ml.GroupName,
 		Description:    ml.Description,
 		Type:           ml.Type,
-		AudienceAccess: toWireVisibility(ml.AudienceAccess),
+		AudienceAccess: toWireVisibility(ml.AudienceAccess, ml.RequestedPublic),
 	}
 	if len(ml.Committees) > 0 {
 		committeeID := ml.Committees[0].UID

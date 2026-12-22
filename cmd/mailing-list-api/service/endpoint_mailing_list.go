@@ -32,12 +32,13 @@ func (s *mailingListAPI) CreateGroupsioMailingList(ctx context.Context, p *maili
 		return nil, mapDomainError(err)
 	}
 	ml := &model.GroupsIOMailingList{
-		ProjectUID:     converter.StringVal(p.ProjectUID),
-		ServiceUID:     converter.StringVal(p.ServiceID),
-		GroupName:      converter.StringVal(p.Name),
-		Description:    converter.StringVal(p.Description),
-		Type:           converter.StringVal(p.Type),
-		AudienceAccess: converter.StringVal(p.AudienceAccess),
+		ProjectUID:      converter.StringVal(p.ProjectUID),
+		ServiceUID:      converter.StringVal(p.ServiceID),
+		GroupName:       converter.StringVal(p.Name),
+		Description:     converter.StringVal(p.Description),
+		Type:            converter.StringVal(p.Type),
+		AudienceAccess:  converter.StringVal(p.AudienceAccess),
+		RequestedPublic: p.Public,
 	}
 	if committeeUID, syncMode := converter.StringVal(p.CommitteeUID), converter.StringVal(p.SyncMode); committeeUID != "" || syncMode != "" || p.CommitteeFilters != nil || p.CommitteeRoleFilters != nil {
 		ml.Committees = []model.Committee{{
@@ -64,13 +65,14 @@ func (s *mailingListAPI) GetGroupsioMailingList(ctx context.Context, p *mailingl
 
 func (s *mailingListAPI) UpdateGroupsioMailingList(ctx context.Context, p *mailinglist.UpdateGroupsioMailingListPayload) (*mailinglist.GroupsioSubgroup, error) {
 	ml := &model.GroupsIOMailingList{
-		IfMatch:        converter.StringVal(p.IfMatch),
-		ProjectUID:     converter.StringVal(p.ProjectUID),
-		ServiceUID:     converter.StringVal(p.ServiceID),
-		GroupName:      converter.StringVal(p.Name),
-		Description:    converter.StringVal(p.Description),
-		Type:           converter.StringVal(p.Type),
-		AudienceAccess: converter.StringVal(p.AudienceAccess),
+		IfMatch:         converter.StringVal(p.IfMatch),
+		ProjectUID:      converter.StringVal(p.ProjectUID),
+		ServiceUID:      converter.StringVal(p.ServiceID),
+		GroupName:       converter.StringVal(p.Name),
+		Description:     converter.StringVal(p.Description),
+		Type:            converter.StringVal(p.Type),
+		AudienceAccess:  converter.StringVal(p.AudienceAccess),
+		RequestedPublic: p.Public,
 	}
 	// An empty committee_uid is a request to unlink the committee, so it builds the committee block like any
 	// other value the caller sent; a committee_uid the request leaves out does not.

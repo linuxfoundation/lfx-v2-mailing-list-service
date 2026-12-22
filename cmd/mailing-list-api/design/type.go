@@ -184,6 +184,9 @@ var GroupsioSubgroupRequestType = dsl.Type("groupsio-subgroup-request", func() {
 	dsl.Attribute("description", dsl.String, "Subgroup description")
 	dsl.Attribute("type", dsl.String, "Subgroup type")
 	dsl.Attribute("audience_access", dsl.String, "Audience access setting")
+	dsl.Attribute("public", dsl.Boolean, "Whether the list's archives are public (true) or visible to members only (false). It only applies when the same request sets audience_access to \"public\" and is ignored for any other audience. false makes the list unlisted and private in Groups.io, with restricted joining unless it is an announcement list, so it reads back as audience_access \"approval_required\" (an announcement list as \"custom\"), and committee auto-sync may then remove departed committee members from an approval_required list. A private list cannot be made public again. Omitting it applies audience_access alone; an update that omits both keeps the stored visibility.", func() {
+		dsl.Example(false)
+	})
 	dsl.Attribute("sync_mode", dsl.String, "Automatic membership sync direction between the committee and this mailing list. Requires committee_uid to be set.", func() {
 		dsl.Enum("manual", "auto_c_to_ml", "auto_ml_to_c")
 		dsl.Example("manual")

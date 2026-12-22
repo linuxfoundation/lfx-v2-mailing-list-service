@@ -67,6 +67,16 @@ type CreateGroupsioMailingListRequestBody struct {
 	Type *string `form:"type,omitempty" json:"type,omitempty" xml:"type,omitempty"`
 	// Audience access setting
 	AudienceAccess *string `form:"audience_access,omitempty" json:"audience_access,omitempty" xml:"audience_access,omitempty"`
+	// Whether the list's archives are public (true) or visible to members only
+	// (false). It only applies when the same request sets audience_access to
+	// "public" and is ignored for any other audience. false makes the list
+	// unlisted and private in Groups.io, with restricted joining unless it is an
+	// announcement list, so it reads back as audience_access "approval_required"
+	// (an announcement list as "custom"), and committee auto-sync may then remove
+	// departed committee members from an approval_required list. A private list
+	// cannot be made public again. Omitting it applies audience_access alone; an
+	// update that omits both keeps the stored visibility.
+	Public *bool `form:"public,omitempty" json:"public,omitempty" xml:"public,omitempty"`
 	// Automatic membership sync direction between the committee and this mailing
 	// list. Requires committee_uid to be set.
 	SyncMode *string `form:"sync_mode,omitempty" json:"sync_mode,omitempty" xml:"sync_mode,omitempty"`
@@ -101,6 +111,16 @@ type UpdateGroupsioMailingListRequestBody struct {
 	Type *string `form:"type,omitempty" json:"type,omitempty" xml:"type,omitempty"`
 	// Audience access setting
 	AudienceAccess *string `form:"audience_access,omitempty" json:"audience_access,omitempty" xml:"audience_access,omitempty"`
+	// Whether the list's archives are public (true) or visible to members only
+	// (false). It only applies when the same request sets audience_access to
+	// "public" and is ignored for any other audience. false makes the list
+	// unlisted and private in Groups.io, with restricted joining unless it is an
+	// announcement list, so it reads back as audience_access "approval_required"
+	// (an announcement list as "custom"), and committee auto-sync may then remove
+	// departed committee members from an approval_required list. A private list
+	// cannot be made public again. Omitting it applies audience_access alone; an
+	// update that omits both keeps the stored visibility.
+	Public *bool `form:"public,omitempty" json:"public,omitempty" xml:"public,omitempty"`
 	// Automatic membership sync direction between the committee and this mailing
 	// list. Requires committee_uid to be set.
 	SyncMode *string `form:"sync_mode,omitempty" json:"sync_mode,omitempty" xml:"sync_mode,omitempty"`
@@ -1990,6 +2010,7 @@ func NewCreateGroupsioMailingListRequestBody(p *mailinglist.CreateGroupsioMailin
 		Description:    p.Description,
 		Type:           p.Type,
 		AudienceAccess: p.AudienceAccess,
+		Public:         p.Public,
 		SyncMode:       p.SyncMode,
 	}
 	if p.CommitteeFilters != nil {
@@ -2020,6 +2041,7 @@ func NewUpdateGroupsioMailingListRequestBody(p *mailinglist.UpdateGroupsioMailin
 		Description:    p.Description,
 		Type:           p.Type,
 		AudienceAccess: p.AudienceAccess,
+		Public:         p.Public,
 		SyncMode:       p.SyncMode,
 	}
 	if p.CommitteeFilters != nil {

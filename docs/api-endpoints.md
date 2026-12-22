@@ -118,12 +118,15 @@ Keeping the stored value of an omitted field depends on ITX. ITX does so for sub
 
 ITX stores a mailing list's audience as a subgroup `visibility` that accepts only `public` or `private` on create (and also `custom` on update, when it is not a change). The service translates `audience_access` on create and update:
 
-- `public` is sent as `public`.
+- `public` is sent as `public`, unless the request also sends `public: false`.
+- `public` with `public: false` (archives for members only) is sent as `private`, because ITX has no setting that hides the archives but lets anyone join. The list becomes unlisted, and joining is restricted unless its `type` is `announcement`. It then reads back as `approval_required` (an announcement list as `custom`), so committee auto-sync may remove departed committee members from an `approval_required` one.
 - `approval_required`, `invite_only` and `private` are sent as `private`. ITX makes an unlisted Groups.io subgroup, restricted unless the list `type` is `announcement` (ITX leaves announcement lists unrestricted, so parent-group members can join them freely). The two private audiences behave the same.
 - An empty or omitted `audience_access` is not sent, so an update keeps the stored visibility.
 - Any other value, including `custom`, is forwarded unchanged and validated by ITX.
 
-Values are matched case-insensitively. A list read back from ITX reports `audience_access` from ITX's `visibility`: a private list reads back as `approval_required` (ITX `private` is a restricted subgroup whose members join with approval), and lists created as `invite_only` read back the same, because ITX stores no difference. A private list of type `announcement` is the exception: ITX leaves it unrestricted and reports it as `custom`, so it reads back as `custom`. Other values, such as `public` and `custom`, read back unchanged. Committee auto-sync can remove departed committee members from lists that read back as `approval_required`, subject to the cross-list guard and the `AUTO_SYNC_ENABLED` kill switch. It does not remove members from lists that read back as `public` or `custom`, including private announcement lists. This API does not yet accept a `public` flag, so the subscribers-only archive choice is not sent to ITX.
+The optional `public` flag only applies when the same request sends `audience_access: public`, and is ignored for every other audience: `public: true` never makes a private audience public. Omitting it, or sending `true`, keeps the mapping above. ITX cannot make a private list public again and answers `400`, so an update of a members-only list that sends `audience_access: public` without `public: false` fails with `400`.
+
+Values are matched case-insensitively. A list read back from ITX reports `audience_access` from ITX's `visibility`: a private list reads back as `approval_required` (ITX `private` is a restricted subgroup whose members join with approval), and lists created as `invite_only` read back the same, because ITX stores no difference. A private list of type `announcement` is the exception: ITX leaves it unrestricted and reports it as `custom`, so it reads back as `custom`. Other values, such as `public` and `custom`, read back unchanged. Committee auto-sync can remove departed committee members from lists that read back as `approval_required`, subject to the cross-list guard and the `AUTO_SYNC_ENABLED` kill switch. It does not remove members from lists that read back as `public` or `custom`, including private announcement lists.
 
 ## Examples
 
@@ -225,11 +228,11 @@ curl -H "Authorization: Bearer $TOKEN" \
   "$BASE/groupsio/mailing-lists/<subgroup-id>/member_count"
 ```
 
-**Create a mailing list:**
+**Create a mailing list** (here with a public audience and archives for members only):
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"project_uid":"<uuid>","group_name":"my-list","description":"My list","type":"discussion_open","audience_access":"invite_only"}' \
+  -d '{"project_uid":"<uuid>","group_name":"my-list","description":"My list","type":"discussion_open","audience_access":"public","public":false}' \
   "$BASE/groupsio/mailing-lists"
 ```
 
