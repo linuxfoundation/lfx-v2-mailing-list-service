@@ -171,7 +171,9 @@ func TestEventProcessorStartDeadlineBeforeReadiness(t *testing.T) {
 		}()
 		cancel()
 		select {
-		case <-done:
+		case err := <-done:
+			// This test only checks that Start returns rather than hangs; the error is irrelevant.
+			_ = err
 		case <-time.After(5 * time.Second):
 			t.Fatal("Start hung after shutdown deadline expired before the readiness select")
 		}

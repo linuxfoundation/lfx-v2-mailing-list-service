@@ -289,7 +289,7 @@ func TestTriggerAutoSync_AddsAlwaysPropagate_RegardlessOfVisibility(t *testing.T
 }
 
 func TestTriggerAutoSync_PublicOrUnknownVisibility_RemovesNeverPropagate(t *testing.T) {
-	for _, audienceAccess := range []string{model.AudienceAccessPublic, "", "something_unrecognized"} {
+	for _, audienceAccess := range []string{model.AudienceAccessPublic, "PUBLIC", "", "something_unrecognized"} {
 		ml := mlWithAudienceAccess("committee-1", audienceAccess)
 		mlReader := &stubMLReader{ml: ml}
 		diff := autoCToMLDiff(nil,
@@ -308,8 +308,12 @@ func TestTriggerAutoSync_PublicOrUnknownVisibility_RemovesNeverPropagate(t *test
 
 func TestTriggerAutoSync_KnownPrivateList_RemovesPropagate_RegardlessOfMemberType(t *testing.T) {
 	// Read paths normalize ITX "private" to approval_required; "private" stays a defensive fallback for
-	// a value that reaches the gate without a normalizing read, so it gates the same way.
-	for _, audienceAccess := range []string{model.AudienceAccessApprovalRequired, model.AudienceAccessInviteOnly, model.AudienceAccessPrivate} {
+	// a value that reaches the gate without a normalizing read, so it gates the same way. The gate
+	// matches any casing.
+	for _, audienceAccess := range []string{
+		model.AudienceAccessApprovalRequired, model.AudienceAccessInviteOnly, model.AudienceAccessPrivate,
+		"APPROVAL_REQUIRED", "Invite_Only", "PRIVATE",
+	} {
 		for _, memberType := range []model.MemberType{model.MemberTypeMailingListMember, model.MemberTypeCommitteeMember} {
 			ml := mlWithAudienceAccess("committee-1", audienceAccess)
 			mlReader := &stubMLReader{ml: ml}

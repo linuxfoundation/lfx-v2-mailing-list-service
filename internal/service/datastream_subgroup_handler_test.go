@@ -526,13 +526,16 @@ func TestTransformV1ToGrpsIOMailingList_VisibilityMapping(t *testing.T) {
 		wantAudienceAccess string
 	}{
 		{"lowercase public", "public", true, "public"},
-		{"mixed-case Public", "Public", true, "Public"},
-		{"uppercase PUBLIC", "PUBLIC", true, "PUBLIC"},
+		{"mixed-case Public", "Public", true, "public"},
+		{"uppercase PUBLIC", "PUBLIC", true, "public"},
 		{"approval_required", "approval_required", false, "approval_required"},
+		{"uppercase APPROVAL_REQUIRED", "APPROVAL_REQUIRED", false, "approval_required"},
 		{"invite_only", "invite_only", false, "invite_only"},
+		{"mixed-case Invite_Only", "Invite_Only", false, "invite_only"},
 		{"private", "private", false, "approval_required"},
 		{"uppercase PRIVATE", "PRIVATE", false, "approval_required"},
 		{"custom", "custom", false, "custom"},
+		{"uppercase CUSTOM", "CUSTOM", false, "custom"},
 		{"missing visibility", nil, false, ""},
 	}
 
@@ -547,6 +550,10 @@ func TestTransformV1ToGrpsIOMailingList_VisibilityMapping(t *testing.T) {
 
 			assert.Equal(t, tt.wantPublic, list.Public)
 			assert.Equal(t, tt.wantAudienceAccess, list.AudienceAccess)
+			if tt.visibility == "PUBLIC" {
+				assert.Contains(t, list.Tags(), "audience_access:public")
+				assert.NotContains(t, list.Tags(), "audience_access:PUBLIC")
+			}
 		})
 	}
 }

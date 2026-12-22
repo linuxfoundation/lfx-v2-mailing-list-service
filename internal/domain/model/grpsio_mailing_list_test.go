@@ -398,6 +398,28 @@ func createValidTestMailingList() *GroupsIOMailingList {
 	}
 }
 
+func TestNormalizeAudienceAccess(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{"uppercase PUBLIC", "PUBLIC", AudienceAccessPublic},
+		{"mixed-case Invite_Only", "Invite_Only", AudienceAccessInviteOnly},
+		{"uppercase APPROVAL_REQUIRED", "APPROVAL_REQUIRED", AudienceAccessApprovalRequired},
+		{"mixed-case Private", "Private", AudienceAccessPrivate},
+		{"padded invite_only", "  invite_only ", AudienceAccessInviteOnly},
+		{"custom", "custom", "custom"},
+		{"empty", "", ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, NormalizeAudienceAccess(tt.input))
+		})
+	}
+}
+
 func TestAudienceAccessFromITXVisibility(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -406,12 +428,17 @@ func TestAudienceAccessFromITXVisibility(t *testing.T) {
 	}{
 		{"private reads back as approval_required", "private", AudienceAccessApprovalRequired},
 		{"uppercase PRIVATE reads back as approval_required", "PRIVATE", AudienceAccessApprovalRequired},
+		{"padded private reads back as approval_required", " private ", AudienceAccessApprovalRequired},
 		{"public unchanged", "public", "public"},
-		{"mixed-case Public unchanged", "Public", "Public"},
+		{"mixed-case Public lowercased", "Public", "public"},
+		{"uppercase PUBLIC lowercased", "PUBLIC", "public"},
 		{"custom unchanged", "custom", "custom"},
+		{"uppercase CUSTOM lowercased", "CUSTOM", "custom"},
 		{"empty unchanged", "", ""},
 		{"invite_only unchanged", "invite_only", "invite_only"},
+		{"mixed-case Invite_Only lowercased", "Invite_Only", "invite_only"},
 		{"approval_required unchanged", "approval_required", "approval_required"},
+		{"uppercase APPROVAL_REQUIRED lowercased", "APPROVAL_REQUIRED", "approval_required"},
 	}
 
 	for _, tt := range tests {

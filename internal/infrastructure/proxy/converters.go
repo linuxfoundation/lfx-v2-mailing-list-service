@@ -62,8 +62,8 @@ func fromWireSubgroup(w *subgroupWire) *model.GroupsIOMailingList {
 		// Public mirrors transformV1ToGrpsIOMailingList's visibility handling: ITX's
 		// "visibility" wire field is "public" | "private" (or "custom" when the subgroup's
 		// Groups.io settings match neither preset), and only "public" grants public access —
-		// any other or unrecognized value is treated as private. ITX "private" reads back as
-		// audience_access "approval_required"; other values pass through unchanged.
+		// any other or unrecognized value is treated as private. AudienceAccess is lowercased, and
+		// ITX "private" reads back as "approval_required".
 		Public:         strings.EqualFold(w.AudienceAccess, "public"),
 		AudienceAccess: model.AudienceAccessFromITXVisibility(w.AudienceAccess),
 		CreatedAt:      createdAt,

@@ -29,16 +29,24 @@ const (
 	AudienceAccessPrivate = "private"
 )
 
+// NormalizeAudienceAccess returns s lowercased and without surrounding whitespace, so it can be
+// compared with the AudienceAccess constants. v1 and ITX values may arrive in any casing. It does
+// not validate s: unrecognized values are only trimmed and lowercased.
+func NormalizeAudienceAccess(s string) string {
+	return strings.ToLower(strings.TrimSpace(s))
+}
+
 // AudienceAccessFromITXVisibility converts ITX's subgroup visibility into a v2 audience_access
-// value. ITX "private" (any case) always means a restricted subgroup whose members join with
-// approval, so it reads back as approval_required; ITX derives a private list that is not
-// restricted as "custom" instead. Every other value, including "public" in any case, "custom",
-// empty and unrecognized values, is returned unchanged.
+// value, normalized with NormalizeAudienceAccess. ITX "private" always means a restricted subgroup
+// whose members join with approval, so it reads back as approval_required; ITX derives a private
+// list that is not restricted as "custom" instead. Every other value, including "public", "custom",
+// empty and unrecognized values, is returned normalized but otherwise unchanged.
 func AudienceAccessFromITXVisibility(visibility string) string {
-	if strings.EqualFold(visibility, AudienceAccessPrivate) {
+	normalized := NormalizeAudienceAccess(visibility)
+	if normalized == AudienceAccessPrivate {
 		return AudienceAccessApprovalRequired
 	}
-	return visibility
+	return normalized
 }
 
 // GroupsIOMailingList represents a GroupsIO mailing list entity with committee support
@@ -54,7 +62,7 @@ type GroupsIOMailingList struct {
 	GroupID         *int64 `json:"group_id"` // Groups.io group ID
 	GroupName       string `json:"group_name"`
 	Public          bool   `json:"public"`           // Whether the mailing list is publicly accessible
-	AudienceAccess  string `json:"audience_access"`  // "public" | "approval_required" | "invite_only" | "custom"; "private" is also accepted on write; ITX "private" reads back as "approval_required"
+	AudienceAccess  string `json:"audience_access"`  // "public" | "approval_required" | "invite_only" | "custom"; "private" is also accepted on write; read values are lowercase, with ITX "private" read back as "approval_required"
 	Source          string `json:"source"`           // "api", "webhook", or "mock" - tracks origin for business logic
 	Type            string `json:"type"`             // "announcement" | "discussion_moderated" | "discussion_open"
 	SubscriberCount int    `json:"subscriber_count"` // Number of members in this mailing list
