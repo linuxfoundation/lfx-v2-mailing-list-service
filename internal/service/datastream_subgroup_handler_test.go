@@ -528,6 +528,7 @@ func TestTransformV1ToGrpsIOMailingList_VisibilityMapping(t *testing.T) {
 		{"lowercase public", "public", true, "public"},
 		{"mixed-case Public", "Public", true, "public"},
 		{"uppercase PUBLIC", "PUBLIC", true, "public"},
+		{"padded public is unrecognized", " Public ", false, " public "},
 		{"approval_required", "approval_required", false, "approval_required"},
 		{"uppercase APPROVAL_REQUIRED", "APPROVAL_REQUIRED", false, "approval_required"},
 		{"invite_only", "invite_only", false, "invite_only"},

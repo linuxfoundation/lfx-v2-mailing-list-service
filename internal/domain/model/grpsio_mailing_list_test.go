@@ -408,7 +408,7 @@ func TestNormalizeAudienceAccess(t *testing.T) {
 		{"mixed-case Invite_Only", "Invite_Only", AudienceAccessInviteOnly},
 		{"uppercase APPROVAL_REQUIRED", "APPROVAL_REQUIRED", AudienceAccessApprovalRequired},
 		{"mixed-case Private", "Private", AudienceAccessPrivate},
-		{"padded invite_only", "  invite_only ", AudienceAccessInviteOnly},
+		{"padded Invite_Only keeps its whitespace", "  Invite_Only ", "  invite_only "},
 		{"custom", "custom", "custom"},
 		{"empty", "", ""},
 	}
@@ -428,7 +428,7 @@ func TestAudienceAccessFromITXVisibility(t *testing.T) {
 	}{
 		{"private reads back as approval_required", "private", AudienceAccessApprovalRequired},
 		{"uppercase PRIVATE reads back as approval_required", "PRIVATE", AudienceAccessApprovalRequired},
-		{"padded private reads back as approval_required", " private ", AudienceAccessApprovalRequired},
+		{"padded private is unrecognized", " private ", " private "},
 		{"public unchanged", "public", "public"},
 		{"mixed-case Public lowercased", "Public", "public"},
 		{"uppercase PUBLIC lowercased", "PUBLIC", "public"},

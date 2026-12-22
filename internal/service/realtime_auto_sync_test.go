@@ -289,7 +289,7 @@ func TestTriggerAutoSync_AddsAlwaysPropagate_RegardlessOfVisibility(t *testing.T
 }
 
 func TestTriggerAutoSync_PublicOrUnknownVisibility_RemovesNeverPropagate(t *testing.T) {
-	for _, audienceAccess := range []string{model.AudienceAccessPublic, "PUBLIC", "", "something_unrecognized"} {
+	for _, audienceAccess := range []string{model.AudienceAccessPublic, "PUBLIC", "", "something_unrecognized", " private "} {
 		ml := mlWithAudienceAccess("committee-1", audienceAccess)
 		mlReader := &stubMLReader{ml: ml}
 		diff := autoCToMLDiff(nil,

@@ -29,11 +29,11 @@ const (
 	AudienceAccessPrivate = "private"
 )
 
-// NormalizeAudienceAccess returns s lowercased and without surrounding whitespace, so it can be
-// compared with the AudienceAccess constants. v1 and ITX values may arrive in any casing. It does
-// not validate s: unrecognized values are only trimmed and lowercased.
+// NormalizeAudienceAccess returns s lowercased, so it can be compared with the AudienceAccess
+// constants. v1 and ITX values may arrive in any casing. It does not validate s: unrecognized
+// values, including ones with surrounding whitespace, are only lowercased.
 func NormalizeAudienceAccess(s string) string {
-	return strings.ToLower(strings.TrimSpace(s))
+	return strings.ToLower(s)
 }
 
 // AudienceAccessFromITXVisibility converts ITX's subgroup visibility into a v2 audience_access
