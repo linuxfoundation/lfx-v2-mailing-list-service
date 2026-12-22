@@ -298,8 +298,15 @@ func (s *ProxyConvertersSuite) TestFromWireSubgroup() {
 			name:         "visibility public is case-insensitive",
 			input:        &subgroupWire{GroupID: 1, AudienceAccess: "PUBLIC"},
 			expectUID:    "1",
-			expectAccess: "PUBLIC",
+			expectAccess: "public",
 			expectPublic: true,
+		},
+		{
+			name:         "padded visibility public is unrecognized",
+			input:        &subgroupWire{GroupID: 1, AudienceAccess: " Public "},
+			expectUID:    "1",
+			expectAccess: " public ",
+			expectPublic: false,
 		},
 		{
 			name:         "visibility approval_required sets Public false",
@@ -313,6 +320,20 @@ func (s *ProxyConvertersSuite) TestFromWireSubgroup() {
 			input:        &subgroupWire{GroupID: 1, AudienceAccess: "invite_only"},
 			expectUID:    "1",
 			expectAccess: "invite_only",
+			expectPublic: false,
+		},
+		{
+			name:         "visibility Invite_Only is lowercased",
+			input:        &subgroupWire{GroupID: 1, AudienceAccess: "Invite_Only"},
+			expectUID:    "1",
+			expectAccess: "invite_only",
+			expectPublic: false,
+		},
+		{
+			name:         "visibility APPROVAL_REQUIRED is lowercased",
+			input:        &subgroupWire{GroupID: 1, AudienceAccess: "APPROVAL_REQUIRED"},
+			expectUID:    "1",
+			expectAccess: "approval_required",
 			expectPublic: false,
 		},
 		{

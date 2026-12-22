@@ -150,7 +150,8 @@ After writing the gid and project mappings needed by other events, the subgroup 
 |---|---|
 | `group_id` | `GroupID` |
 | `group_name` | `GroupName` |
-| `visibility == "Public"` | `Public` |
+| `visibility` equals `public` (any casing) | `Public` |
+| `visibility` (lowercased; `private` becomes `approval_required`) | `AudienceAccess` |
 | `type` | `Type` |
 | `description` | `Description` |
 | `title` | `Title` |
