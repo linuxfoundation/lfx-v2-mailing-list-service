@@ -537,6 +537,41 @@ func (s *ProxyConvertersSuite) TestToWireSubgroupRequest() {
 			input:        &model.GroupsIOMailingList{AudienceAccess: ""},
 			expectAccess: "",
 		},
+		{
+			name:         "public with public false is sent as private",
+			input:        &model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessPublic, RequestedPublic: new(false)},
+			expectAccess: "private",
+		},
+		{
+			name:         "PUBLIC with public false matches case-insensitively",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "PUBLIC", RequestedPublic: new(false)},
+			expectAccess: "private",
+		},
+		{
+			name:         "public with public true is sent as public",
+			input:        &model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessPublic, RequestedPublic: new(true)},
+			expectAccess: "public",
+		},
+		{
+			name:         "public with public omitted is sent as public",
+			input:        &model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessPublic, RequestedPublic: nil},
+			expectAccess: "public",
+		},
+		{
+			name:         "invite_only ignores public true",
+			input:        &model.GroupsIOMailingList{AudienceAccess: model.AudienceAccessInviteOnly, RequestedPublic: new(true)},
+			expectAccess: "private",
+		},
+		{
+			name:         "custom ignores public false",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "custom", RequestedPublic: new(false)},
+			expectAccess: "custom",
+		},
+		{
+			name:         "empty audience_access ignores public false",
+			input:        &model.GroupsIOMailingList{AudienceAccess: "", RequestedPublic: new(false)},
+			expectAccess: "",
+		},
 	}
 
 	for _, tt := range tests {

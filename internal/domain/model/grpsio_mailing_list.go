@@ -57,6 +57,10 @@ type GroupsIOMailingList struct {
 	// IfMatch is sent to ITX as the If-Match request header on an update: the update only applies if
 	// the resource is still at this revision. It is transport metadata, not part of the resource.
 	IfMatch string `json:"-"`
+	// RequestedPublic is the write-only "public" flag of a create or update request, nil when the
+	// request omits it. Only the ITX proxy reads it, to choose the visibility it sends; Public below
+	// is the read-side value.
+	RequestedPublic *bool `json:"-"`
 
 	UID             string `json:"uid"`
 	GroupID         *int64 `json:"group_id"` // Groups.io group ID

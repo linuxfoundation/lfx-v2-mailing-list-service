@@ -172,8 +172,11 @@ func TestEventProcessorStartDeadlineBeforeReadiness(t *testing.T) {
 		cancel()
 		select {
 		case err := <-done:
-			// This test only checks that Start returns rather than hangs; the error is irrelevant.
-			_ = err
+			// Shutdown may report the expired deadline or finish cleanly; either is
+			// valid, what matters is that Start returned.
+			if err != nil {
+				require.ErrorIs(t, err, context.DeadlineExceeded)
+			}
 		case <-time.After(5 * time.Second):
 			t.Fatal("Start hung after shutdown deadline expired before the readiness select")
 		}
