@@ -232,7 +232,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"project_uid":"<uuid>","group_name":"my-list","description":"My list","type":"discussion_open","audience_access":"public","public":false}' \
+  -d '{"project_uid":"<uuid>","service_id":"<service-uuid>","name":"my-list","description":"My mailing list","type":"discussion_open","audience_access":"public","public":false}' \
   "$BASE/groupsio/mailing-lists"
 ```
 
@@ -256,7 +256,7 @@ same way as `sync_mode`.
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"project_uid":"<uuid>","service_id":"<service-uuid>","committee_uid":"<committee-uuid>","name":"my-list","description":"My list","type":"discussion_open","audience_access":"invite_only","sync_mode":"auto_c_to_ml","committee_filters":["Voting Rep","Alternate Voting Rep"],"committee_role_filters":["chair"]}' \
+  -d '{"project_uid":"<uuid>","service_id":"<service-uuid>","committee_uid":"<committee-uuid>","name":"my-list","description":"My mailing list","type":"discussion_open","audience_access":"invite_only","sync_mode":"auto_c_to_ml","committee_filters":["Voting Rep","Alternate Voting Rep"],"committee_role_filters":["chair"]}' \
   "$BASE/groupsio/mailing-lists"
 ```
 
