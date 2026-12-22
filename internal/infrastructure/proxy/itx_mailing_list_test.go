@@ -96,24 +96,33 @@ func TestITXCreateUpdateMailingListVisibility(t *testing.T) {
 			return c.UpdateMailingList(context.Background(), "101", ml)
 		}},
 	}
+	inputs := []struct {
+		name string
+		ml   model.GroupsIOMailingList
+	}{
+		{"invite only", model.GroupsIOMailingList{GroupName: "inatrace-security", AudienceAccess: model.AudienceAccessInviteOnly}},
+		{"public audience for members only", model.GroupsIOMailingList{GroupName: "inatrace-security", AudienceAccess: "public", RequestedPublic: new(false)}},
+	}
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			calls := 0
-			client := newMailingListTestProxy(t, func(w http.ResponseWriter, r *http.Request) {
-				calls++
-				assert.Equal(t, tt.method, r.Method)
-				assert.Equal(t, tt.path, r.URL.Path)
-				var body map[string]any
-				assert.NoError(t, json.NewDecoder(r.Body).Decode(&body))
-				assert.Equal(t, "private", body["visibility"])
-				w.Header().Set("Content-Type", "application/json")
-				_, _ = w.Write([]byte(`{"group_id":101,"visibility":"private"}`))
+		for _, in := range inputs {
+			t.Run(tt.name+" "+in.name, func(t *testing.T) {
+				calls := 0
+				client := newMailingListTestProxy(t, func(w http.ResponseWriter, r *http.Request) {
+					calls++
+					assert.Equal(t, tt.method, r.Method)
+					assert.Equal(t, tt.path, r.URL.Path)
+					var body map[string]any
+					assert.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+					assert.Equal(t, "private", body["visibility"])
+					w.Header().Set("Content-Type", "application/json")
+					_, _ = w.Write([]byte(`{"group_id":101,"visibility":"private"}`))
+				})
+				got, err := tt.call(client, &in.ml)
+				require.NoError(t, err)
+				assert.Equal(t, 1, calls)
+				assert.Equal(t, "101", got.UID)
 			})
-			got, err := tt.call(client, &model.GroupsIOMailingList{GroupName: "inatrace-security", AudienceAccess: model.AudienceAccessInviteOnly})
-			require.NoError(t, err)
-			assert.Equal(t, 1, calls)
-			assert.Equal(t, "101", got.UID)
-		})
+		}
 	}
 }
 

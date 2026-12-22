@@ -259,6 +259,44 @@ func TestCreateGroupsioMailingListCommitteeFilters(t *testing.T) {
 	require.Equal(t, []string{"chair"}, got.CommitteeRoleFilters)
 }
 
+func TestCreateUpdateGroupsioMailingListPassesPublic(t *testing.T) {
+	tests := []struct {
+		name   string
+		public *bool
+	}{
+		{"false", new(false)},
+		{"true", new(true)},
+		{"omitted", nil},
+	}
+	for _, tt := range tests {
+		t.Run("create "+tt.name, func(t *testing.T) {
+			writer := &fakeMailingListWriter{}
+			s := &mailingListAPI{mailingListWriter: writer}
+
+			_, err := s.CreateGroupsioMailingList(context.Background(), &mailinglist.CreateGroupsioMailingListPayload{
+				AudienceAccess: strp("public"),
+				Public:         tt.public,
+			})
+			require.NoError(t, err)
+			require.Equal(t, tt.public, writer.captured.RequestedPublic)
+			require.Equal(t, "public", writer.captured.AudienceAccess)
+		})
+		t.Run("update "+tt.name, func(t *testing.T) {
+			writer := &fakeMailingListWriter{}
+			s := &mailingListAPI{mailingListWriter: writer}
+
+			_, err := s.UpdateGroupsioMailingList(context.Background(), &mailinglist.UpdateGroupsioMailingListPayload{
+				SubgroupID:     "ml-1",
+				AudienceAccess: strp("public"),
+				Public:         tt.public,
+			})
+			require.NoError(t, err)
+			require.Equal(t, tt.public, writer.captured.RequestedPublic)
+			require.Equal(t, "public", writer.captured.AudienceAccess)
+		})
+	}
+}
+
 func TestCreateGroupsioMailingListFiltersWithoutCommitteeUIDOrSyncMode(t *testing.T) {
 	writer := &fakeMailingListWriter{}
 	s := &mailingListAPI{mailingListWriter: writer}
