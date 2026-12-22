@@ -30,8 +30,9 @@ const (
 )
 
 // NormalizeAudienceAccess returns s lowercased, so it can be compared with the AudienceAccess
-// constants. v1 and ITX values may arrive in any casing. It does not validate s: unrecognized
-// values, including ones with surrounding whitespace, are only lowercased.
+// constants. Stored v1 values may be in any casing; ITX reads already return lowercase values, so
+// normalizing those is only a safeguard. It does not validate s: unrecognized values, including
+// ones with surrounding whitespace, are only lowercased.
 func NormalizeAudienceAccess(s string) string {
 	return strings.ToLower(s)
 }
