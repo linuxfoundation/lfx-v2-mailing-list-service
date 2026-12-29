@@ -491,12 +491,9 @@ var GroupsioProjectsResponseType = dsl.Type("groupsio-projects-response", func()
 
 // GroupsioArtifactUserType represents a user reference on an artifact.
 var GroupsioArtifactUserType = dsl.Type("groupsio-artifact-user", func() {
-	dsl.Description("User reference on a GroupsIO artifact")
+	dsl.Description("User reference on a GroupsIO artifact. Names, emails and profile pictures are not returned: every viewer of the mailing list can read artifacts.")
 	dsl.Attribute("id", dsl.String, "User ID")
 	dsl.Attribute("username", dsl.String, "Username")
-	dsl.Attribute("name", dsl.String, "Display name")
-	dsl.Attribute("email", dsl.String, "Email address")
-	dsl.Attribute("profile_picture", dsl.String, "Profile picture URL")
 })
 
 // GroupsioArtifactType represents a GroupsIO subgroup artifact.

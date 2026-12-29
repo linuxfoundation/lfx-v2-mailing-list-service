@@ -5030,11 +5030,8 @@ func unmarshalGroupsioArtifactUserResponseBodyToMailinglistGroupsioArtifactUser(
 		return nil
 	}
 	res := &mailinglist.GroupsioArtifactUser{
-		ID:             v.ID,
-		Username:       v.Username,
-		Name:           v.Name,
-		Email:          v.Email,
-		ProfilePicture: v.ProfilePicture,
+		ID:       v.ID,
+		Username: v.Username,
 	}
 
 	return res

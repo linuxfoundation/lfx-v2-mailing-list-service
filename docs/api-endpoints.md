@@ -63,6 +63,8 @@ Base URL (local): `http://localhost:8080`
 | `PUT` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT (list writer) | Set the artifact's display name (`name`, not blank); targeted action, `If-Match` is not honored (applies unconditionally, no `412`/`428`) |
 | `DELETE` | `/groupsio/mailing-lists/{subgroup_id}/artifacts/{artifact_id}` | JWT (list writer) | Soft delete the artifact (hidden from the app; Groups.io is untouched) |
 
+`created_by` and `last_modified_by` in artifact responses carry only `id` and `username`, for every caller.
+
 ### Utilities
 
 | Method | Path | Auth | Description |
