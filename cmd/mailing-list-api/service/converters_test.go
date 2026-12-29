@@ -4,6 +4,7 @@
 package service
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -319,7 +320,7 @@ func (s *ServiceConvertersSuite) TestConvertArtifactUser() {
 			expectNil: true,
 		},
 		{
-			name: "fields map correctly",
+			name: "only id and username are returned",
 			input: &model.ArtifactUser{
 				ID:             "u-1",
 				Username:       "alice",
@@ -347,9 +348,11 @@ func (s *ServiceConvertersSuite) TestConvertArtifactUser() {
 			if tt.expectAll {
 				s.Equal("u-1", ptrVal(got.ID))
 				s.Equal("alice", ptrVal(got.Username))
-				s.Equal("Alice Smith", ptrVal(got.Name))
-				s.Equal("alice@example.com", ptrVal(got.Email))
-				s.Equal("https://example.com/pic.png", ptrVal(got.ProfilePicture))
+				encoded, err := json.Marshal(got)
+				s.Require().NoError(err)
+				s.NotContains(string(encoded), "Alice Smith")
+				s.NotContains(string(encoded), "alice@example.com")
+				s.NotContains(string(encoded), "example.com/pic.png")
 			} else {
 				s.Nil(got.ID)
 			}

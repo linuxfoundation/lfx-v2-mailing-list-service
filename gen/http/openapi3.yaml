@@ -630,10 +630,7 @@ paths:
                                 committee_id: Quidem et et.
                                 created_at: Eos modi.
                                 created_by:
-                                    email: Eos laborum et commodi officiis.
                                     id: Explicabo dolorem.
-                                    name: Est provident temporibus quisquam et.
-                                    profile_picture: Id rerum quaerat veritatis.
                                     username: Nihil assumenda beatae voluptatem fugit.
                                 description: Velit distinctio nulla.
                                 download_url: Sunt id.
@@ -643,10 +640,7 @@ paths:
                                 filename: Explicabo ut beatae velit quod.
                                 group_id: 807629359984888560
                                 last_modified_by:
-                                    email: Eos laborum et commodi officiis.
                                     id: Explicabo dolorem.
-                                    name: Est provident temporibus quisquam et.
-                                    profile_picture: Id rerum quaerat veritatis.
                                     username: Nihil assumenda beatae voluptatem fugit.
                                 last_posted_at: Totam beatae qui omnis.
                                 last_posted_message_id: 15825564608804537930
@@ -734,10 +728,7 @@ paths:
                                 committee_id: Est ipsam.
                                 created_at: Eum officia porro.
                                 created_by:
-                                    email: Eos laborum et commodi officiis.
                                     id: Explicabo dolorem.
-                                    name: Est provident temporibus quisquam et.
-                                    profile_picture: Id rerum quaerat veritatis.
                                     username: Nihil assumenda beatae voluptatem fugit.
                                 description: Consectetur quae velit.
                                 download_url: Quam ab repellat modi est.
@@ -747,10 +738,7 @@ paths:
                                 filename: Similique consectetur.
                                 group_id: 12382368421043259630
                                 last_modified_by:
-                                    email: Eos laborum et commodi officiis.
                                     id: Explicabo dolorem.
-                                    name: Est provident temporibus quisquam et.
-                                    profile_picture: Id rerum quaerat veritatis.
                                     username: Nihil assumenda beatae voluptatem fugit.
                                 last_posted_at: Eos nostrum deleniti.
                                 last_posted_message_id: 14962810618598169856
@@ -3077,10 +3065,7 @@ components:
                 committee_id: Quidem et et.
                 created_at: Eos modi.
                 created_by:
-                    email: Eos laborum et commodi officiis.
                     id: Explicabo dolorem.
-                    name: Est provident temporibus quisquam et.
-                    profile_picture: Id rerum quaerat veritatis.
                     username: Nihil assumenda beatae voluptatem fugit.
                 description: Velit distinctio nulla.
                 download_url: Sunt id.
@@ -3090,10 +3075,7 @@ components:
                 filename: Explicabo ut beatae velit quod.
                 group_id: 807629359984888560
                 last_modified_by:
-                    email: Eos laborum et commodi officiis.
                     id: Explicabo dolorem.
-                    name: Est provident temporibus quisquam et.
-                    profile_picture: Id rerum quaerat veritatis.
                     username: Nihil assumenda beatae voluptatem fugit.
                 last_posted_at: Totam beatae qui omnis.
                 last_posted_message_id: 15825564608804537930
@@ -3124,32 +3106,17 @@ components:
         GroupsioArtifactUser:
             type: object
             properties:
-                email:
-                    type: string
-                    description: Email address
-                    example: Eos laborum et commodi officiis.
                 id:
                     type: string
                     description: User ID
                     example: Explicabo dolorem.
-                name:
-                    type: string
-                    description: Display name
-                    example: Est provident temporibus quisquam et.
-                profile_picture:
-                    type: string
-                    description: Profile picture URL
-                    example: Id rerum quaerat veritatis.
                 username:
                     type: string
                     description: Username
                     example: Nihil assumenda beatae voluptatem fugit.
-            description: User reference on a GroupsIO artifact
+            description: 'User reference on a GroupsIO artifact. Names, emails and profile pictures are not returned: every viewer of the mailing list can read artifacts.'
             example:
-                email: Eos laborum et commodi officiis.
                 id: Explicabo dolorem.
-                name: Est provident temporibus quisquam et.
-                profile_picture: Id rerum quaerat veritatis.
                 username: Nihil assumenda beatae voluptatem fugit.
         GroupsioCheckSubscriberResponse:
             type: object

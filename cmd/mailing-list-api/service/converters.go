@@ -227,16 +227,15 @@ func convertMailingList(ml *model.GroupsIOMailingList) *mailinglist.GroupsioSubg
 	}
 }
 
+// convertArtifactUser returns only the ID and username: every viewer of a mailing list, including
+// anonymous callers on a public one, can read its artifacts.
 func convertArtifactUser(u *model.ArtifactUser) *mailinglist.GroupsioArtifactUser {
 	if u == nil {
 		return nil
 	}
 	return &mailinglist.GroupsioArtifactUser{
-		ID:             converter.NonEmptyString(u.ID),
-		Username:       converter.NonEmptyString(u.Username),
-		Name:           converter.NonEmptyString(u.Name),
-		Email:          converter.NonEmptyString(u.Email),
-		ProfilePicture: converter.NonEmptyString(u.ProfilePicture),
+		ID:       converter.NonEmptyString(u.ID),
+		Username: converter.NonEmptyString(u.Username),
 	}
 }
 

@@ -545,18 +545,13 @@ type GroupsioArtifactDownload struct {
 	URL string
 }
 
-// User reference on a GroupsIO artifact
+// User reference on a GroupsIO artifact. Names, emails and profile pictures
+// are not returned: every viewer of the mailing list can read artifacts.
 type GroupsioArtifactUser struct {
 	// User ID
 	ID *string
 	// Username
 	Username *string
-	// Display name
-	Name *string
-	// Email address
-	Email *string
-	// Profile picture URL
-	ProfilePicture *string
 }
 
 // GroupsioCheckSubscriberResponse is the result type of the mailing-list
