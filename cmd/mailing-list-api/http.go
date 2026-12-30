@@ -75,7 +75,7 @@ func setupHTTPServer(ctx context.Context, host string, mailingListServiceEndpoin
 		defer (*wg).Done()
 
 		go func() {
-			slog.InfoContext(ctx, "HTTP server listening", "host", host)
+			slog.InfoContext(ctx, "HTTP server listening", "bind_host", host)
 			// ListenAndServe always returns a non-nil error. ErrServerClosed is
 			// the normal result when srv.Shutdown is called, so it is not a
 			// failure. Only unexpected errors (e.g. port already in use) are
@@ -90,7 +90,7 @@ func setupHTTPServer(ctx context.Context, host string, mailingListServiceEndpoin
 		}()
 
 		<-ctx.Done()
-		slog.InfoContext(ctx, "shutting down HTTP server", "host", host)
+		slog.InfoContext(ctx, "shutting down HTTP server", "bind_host", host)
 
 		// Use the shared shutdown context provided by run() so that srv.Shutdown
 		// and the outer wg.Wait observe the same absolute deadline.
